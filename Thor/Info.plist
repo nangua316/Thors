@@ -28,6 +28,8 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>需要通过 Finder 实现文件夹窗口的打开与关闭切换</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2022 AlvinZhu. All rights reserved.</string>
 	<key>NSMainStoryboardFile</key>

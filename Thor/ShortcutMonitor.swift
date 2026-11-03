@@ -38,10 +38,49 @@ struct ShortcutMonitor {
                         }
                     }
                 } else {
-                    // 文件/文件夹：用默认程序打开（文件夹在 Finder 中打开）
-                    NSWorkspace.shared.open(app.appBundleURL)
+                    if app.appBundleURL.hasDirectoryPath {
+                        // 文件夹：和应用一样的开/关切换——
+                        // 该文件夹的 Finder 窗口已在前台则关闭，否则打开并前置
+                        toggleFolderWindow(app.appBundleURL)
+                    } else {
+                        // 文件：用默认程序打开
+                        NSWorkspace.shared.open(app.appBundleURL)
+                    }
                 }
             })
+        }
+    }
+
+    /// 文件夹的开/关切换。
+    /// 通过 Finder AppleScript 实现（首次触发时系统会弹一次"允许控制 Finder"的授权框）；
+    /// 未授权或脚本失败时回退为直接打开，保证快捷键永远有响应。
+    private static func toggleFolderWindow(_ url: URL) {
+        // macOS 文件名允许包含双引号，需转义后嵌入 AppleScript 字符串
+        let escapedPath = url.path.replacingOccurrences(of: "\"", with: "\\\"")
+        let source = """
+        tell application "Finder"
+            set theAlias to POSIX file "\(escapedPath)" as alias
+            if (count of windows) > 0 and (target of front window as alias) = theAlias then
+                close front window
+            else
+                open theAlias
+                activate
+            end if
+        end tell
+        """
+
+        guard let script = NSAppleScript(source: source) else {
+            NSWorkspace.shared.open(url)
+            return
+        }
+
+        var error: NSDictionary?
+        script.executeAndReturnError(&error)
+        // 未授权（-1743）或脚本失败时回退为直接打开，保证快捷键永远有响应。
+        // 注意：Info.plist 必须声明 NSAppleEventsUsageDescription，
+        // 否则系统会静默拒绝（不弹授权框），这里将永远走兜底。
+        if error != nil {
+            NSWorkspace.shared.open(url)
         }
     }
 
