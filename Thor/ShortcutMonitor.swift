@@ -55,8 +55,11 @@ struct ShortcutMonitor {
     /// 通过 Finder AppleScript 实现（首次触发时系统会弹一次"允许控制 Finder"的授权框）；
     /// 未授权或脚本失败时回退为直接打开，保证快捷键永远有响应。
     private static func toggleFolderWindow(_ url: URL) {
-        // macOS 文件名允许包含双引号，需转义后嵌入 AppleScript 字符串
-        let escapedPath = url.path.replacingOccurrences(of: "\"", with: "\\\"")
+        // AppleScript 字符串转义：先转义反斜杠本身，再转义双引号
+        // （顺序不能反，否则会把转义产生的反斜杠再次转义）
+        let escapedPath = url.path
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
         let source = """
         tell application "Finder"
             set theAlias to POSIX file "\(escapedPath)" as alias
