@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// 临时恢复 TabView 版本，用于和自制切换器对比外观
 struct MainView: View {
     var body: some View {
         TabView {

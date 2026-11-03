@@ -61,3 +61,13 @@
 "Clear Shortcut" = "Clear Shortcut";
 
 "Taken by %@" = "Taken by %@";
+
+"No shortcuts yet" = "No shortcuts yet";
+
+"Add an app, file or folder to assign a shortcut" = "Add an app, file or folder\nto assign a shortcut";
+
+"Add" = "Add";
+
+"Temporarily Disable" = "Temporarily Disable";
+
+"Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay." = "Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay.";

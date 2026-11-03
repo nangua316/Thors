@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import MASShortcut
 
 struct ShortcutListView: View {
     @ObservedObject private var manager = AppsManager.manager
@@ -16,16 +15,17 @@ struct ShortcutListView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            List(selection: $selection) {                ForEach(manager.selectedApps, id: \.appBundleURL) { app in
+            List(selection: $selection) {
+                ForEach(manager.selectedApps, id: \.appBundleURL) { app in
                     ShortcutRow(app: app)
                         .tag(app.appBundleURL)
                         .contextMenu {
-                            Button("Clear Shortcut") {
+                            Button("Clear Shortcut".localized()) {
                                 AppsManager.manager.clearShortcut(app)
                             }
                             .disabled(app.shortcut == nil)
                             Divider()
-                            Button("Delete", role: .destructive) {
+                            Button("Delete".localized(), role: .destructive) {
                                 selection = app.appBundleURL
                                 showDeleteConfirm = true
                             }
@@ -37,6 +37,12 @@ struct ShortcutListView: View {
                 Button("Cancel".localized(), role: .cancel) {}
                 Button("Sure".localized(), role: .destructive) {
                     removeSelected()
+                }
+            }
+            // 空状态：列表为空时给出引导，而不是一片空白
+            .overlay {
+                if manager.selectedApps.isEmpty {
+                    emptyState
                 }
             }
 
@@ -63,26 +69,35 @@ struct ShortcutListView: View {
                 Text("\(manager.selectedApps.count)")
                     .foregroundStyle(.secondary)
                     .font(.callout)
+                    .monospacedDigit()
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
         }
-        .onAppear {
-            // 临时诊断：记录每次鼠标按下是否到达本视图（定位「点击被吞」问题）
-            NSEvent.addLocalMonitorForEvents(matching: .leftMouseDown) { event in
-                let path = "/tmp/thors_recorder.log"
-                if !FileManager.default.fileExists(atPath: path) {
-                    FileManager.default.createFile(atPath: path, contents: Data())
-                }
-                if let fh = FileHandle(forWritingAtPath: path) {
-                    let line = "\(Date()) [Mouse] leftMouseDown location=\(event.locationInWindow) window=\(event.window?.title ?? "nil")\n"
-                    fh.seekToEndOfFile()
-                    fh.write(line.data(using: .utf8) ?? Data())
-                    fh.closeFile()
-                }
-                return event
+    }
+
+    // MARK: Empty state
+
+    private var emptyState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "keyboard.badge.ellipsis")
+                .font(.system(size: 40))
+                .foregroundStyle(.secondary)
+            Text("No shortcuts yet".localized())
+                .font(.headline)
+            Text("Add an app, file or folder to assign a shortcut".localized())
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button("Add".localized()) {
+                add()
             }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .keyboardShortcut(.return)
         }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: Actions
@@ -122,18 +137,18 @@ struct ShortcutListView: View {
 private struct ShortcutRow: View {
     let app: AppModel
 
+    /// 订阅管理器以获取录制状态（与 ShortcutRecorder 同一数据源）
+    @ObservedObject private var manager = AppsManager.manager
+
+    private var isRecording: Bool {
+        manager.recordingAppURL == app.appBundleURL
+    }
+
+    @State private var pulsing = false
+
     var body: some View {
         HStack(spacing: 12) {
-            if let icon = app.icon {
-                Image(nsImage: icon)
-                    .resizable()
-                    .frame(width: 32, height: 32)
-            } else {
-                Image(systemName: app.isApplication ? "app.dashed" : "doc")
-                    .font(.title2)
-                    .frame(width: 32, height: 32)
-                    .foregroundStyle(.secondary)
-            }
+            iconWithRecordingDot
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(app.appDisplayName)
@@ -153,5 +168,34 @@ private struct ShortcutRow: View {
             ShortcutRecorder(app: app)
         }
         .padding(.vertical, 3)
+    }
+
+    /// 应用图标；录制中右上角显示蓝色脉冲圆点（macOS「进行中」语言）
+    private var iconWithRecordingDot: some View {
+        Group {
+            if let icon = app.icon {
+                Image(nsImage: icon)
+                    .resizable()
+                    .frame(width: 32, height: 32)
+            } else {
+                Image(systemName: app.isApplication ? "app.dashed" : "doc")
+                    .font(.title2)
+                    .frame(width: 32, height: 32)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if isRecording {
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 9, height: 9)
+                    .overlay(Circle().stroke(Color.white, lineWidth: 1.2))
+                    .scaleEffect(pulsing ? 1.2 : 0.85)
+                    .opacity(pulsing ? 0.55 : 1)
+                    .animation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true), value: pulsing)
+                    .onAppear { pulsing = true }
+                    .onDisappear { pulsing = false }
+            }
+        }
     }
 }

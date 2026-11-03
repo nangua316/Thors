@@ -67,3 +67,13 @@
 "Clear Shortcut" = "清除快捷键";
 
 "Taken by %@" = "已被 %@ 占用";
+
+"No shortcuts yet" = "还没有快捷键";
+
+"Add an app, file or folder to assign a shortcut" = "添加应用、文件或文件夹\n为其指定快捷键";
+
+"Add" = "添加";
+
+"Temporarily Disable" = "临时停用";
+
+"Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay." = "双击所选修饰键，临时停用所有快捷键；经过延迟后自动恢复。";

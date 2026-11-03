@@ -51,8 +51,14 @@ struct SettingsView: View {
                     Text(String(format: "%.1fs", delayInterval))
                         .foregroundStyle(.secondary)
                         .frame(width: 40)
+                        .monospacedDigit()
                 }
                 .disabled(!enableDeactivateKey)
+            } header: {
+                Text("Temporarily Disable".localized())
+            } footer: {
+                Text("Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay.".localized())
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

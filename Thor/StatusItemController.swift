@@ -7,16 +7,12 @@
 //
 
 import Cocoa
-import Sparkle
 
 class StatusItemController: NSObject, NSMenuDelegate {
 
     // MARK: Properties
 
     var statusItem: NSStatusItem?
-    // 自动更新已禁用：自行分发的版本不应指向原作者的更新服务器
-    private let updaterController = SPUStandardUpdaterController(startingUpdater: false,
-                                                                 updaterDelegate: nil, userDriverDelegate: nil)
 
     @IBOutlet weak var statusMenu: NSMenu!
     @IBOutlet weak var versionMenuItem: NSMenuItem!
@@ -95,10 +91,6 @@ class StatusItemController: NSObject, NSMenuDelegate {
 
         // 隐藏「检查更新」菜单项（自动更新已禁用）
         updateMenuItem.isHidden = true
-    }
-
-    func hideInMenuBar() {
-        statusItem = nil
     }
 
 }

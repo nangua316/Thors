@@ -130,15 +130,6 @@ class AppModel: NSObject {
         self.shortcut = shortcut
     }
 
-    func encode() -> NSDictionary {
-        var dict = [String: Any]()
-        dict[InfoKeys.appBundleURL.rawValue] = appBundleURL.absoluteString
-        dict[InfoKeys.appDisplayName.rawValue] = appDisplayName
-        dict[InfoKeys.shortcut.rawValue] = shortcut ?? NSNull()
-
-        return dict as NSDictionary
-    }
-
     func encodeToJSONValue() -> [String: String] {
         return [
             InfoKeys.appBundleURL.rawValue: appBundleURL.absoluteString,

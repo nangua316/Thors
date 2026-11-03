@@ -32,8 +32,6 @@ class AppsManager: NSObject, ObservableObject {
         }
     }
 
-    private var closure: (([AppModel]) -> Void)!
-
     private var selectedAppsFilePath: String {
         let dir = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true).first
 

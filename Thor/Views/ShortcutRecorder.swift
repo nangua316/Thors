@@ -53,7 +53,7 @@ struct ShortcutRecorder: View {
     private var chipBackground: Color {
         if isListening {
             return conflictName != nil
-                ? Color(red: 0.85, green: 0.25, blue: 0.25)
+                ? Color(red: 0.72, green: 0.19, blue: 0.19)
                 : .accentColor
         }
         return colorScheme == .dark ? Color(white: 0.28) : Color(white: 0.94)
@@ -97,25 +97,11 @@ struct ShortcutRecorder: View {
     // MARK: Listening
 
     private func toggleListening() {
-        diag("\(isListening ? "toggle: stop" : "toggle: start") [\(app.appDisplayName)]")
         if isListening {
             stopListening()
         } else {
             startListening()
         }
-    }
-
-    /// 临时诊断：直接写文件，绕过 macOS 日志系统
-    private func diag(_ message: String) {
-        let path = "/tmp/thors_recorder.log"
-        if !FileManager.default.fileExists(atPath: path) {
-            FileManager.default.createFile(atPath: path, contents: Data())
-        }
-        guard let fh = FileHandle(forWritingAtPath: path) else { return }
-        let line = "\(Date()) [Recorder] \(message)\n"
-        fh.seekToEndOfFile()
-        fh.write(line.data(using: .utf8) ?? Data())
-        fh.closeFile()
     }
 
     private func startListening() {
@@ -130,7 +116,7 @@ struct ShortcutRecorder: View {
             // 吞掉按键，防止输入到其他控件
             return nil
         }
-        diag("monitor installed [\(app.appDisplayName)]")
+
     }
 
     private func stopListening() {
@@ -140,23 +126,21 @@ struct ShortcutRecorder: View {
         ShortcutRecorder.removeActiveEventMonitor()
         conflictName = nil
         ShortcutMonitor.register()
-        diag("monitor removed [\(app.appDisplayName)]")
+
     }
 
     private func handleKey(_ event: NSEvent) {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        diag(String(format: "keyDown keyCode=%d flags=%llu", event.keyCode, modifiers.rawValue))
+
 
         // Esc：取消录制
         if event.keyCode == kVK_Escape && modifiers.isEmpty {
-            diag("Esc cancel")
             stopListening()
             return
         }
 
         // Delete（无修饰键）：清除已设置的快捷键
         if (event.keyCode == kVK_Delete || event.keyCode == kVK_ForwardDelete) && modifiers.isEmpty {
-            diag("Delete clear")
             AppsManager.manager.clearShortcut(app)
             stopListening()
             return
@@ -166,7 +150,6 @@ struct ShortcutRecorder: View {
         // 拒绝纯修饰键等），非法组合直接忽略
         let shortcut = MASShortcut(keyCode: Int(event.keyCode), modifierFlags: modifiers)
         guard MASShortcutValidator.shared().isShortcutValid(shortcut) else {
-            diag("validator rejected")
             return
         }
 
@@ -176,7 +159,6 @@ struct ShortcutRecorder: View {
                 && $0.shortcut!.keyCode == shortcut.keyCode
                 && $0.shortcut!.modifierFlags == shortcut.modifierFlags
         }) {
-            diag("conflict with \(conflict.appDisplayName)")
             conflictName = conflict.appDisplayName
             // 2.5 秒后自动消失，期间保持监听让用户直接按新组合键
             conflictTask?.cancel()
@@ -187,7 +169,6 @@ struct ShortcutRecorder: View {
             return
         }
 
-        diag("saving \(shortcut.description)")
         AppsManager.manager.save(app, shortcut: shortcut)
         stopListening()
     }
