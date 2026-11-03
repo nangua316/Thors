@@ -79,13 +79,15 @@ struct ShortcutRecorder: View {
         // 所有行的快捷键按钮统一固定宽度，列对齐更美观
         .frame(width: 170)
         .padding(.horizontal, 10)
-        .padding(.vertical, 7)
+        // 垂直内边距控制在字高的 ~28%（macOS 列表内嵌控件的常规比例），
+        // 胶囊视觉高度 ≈25pt，与图标可见主体齐平，不压过行内主元素
+        .padding(.vertical, 4.5)
         .foregroundStyle(chipForeground)
-        .background(chipBackground, in: RoundedRectangle(cornerRadius: 6))
+        .background(chipBackground, in: RoundedRectangle(cornerRadius: 5))
         // 点击热区：必须用 Text + onTapGesture——.plain 的 Button 在 macOS 上
         // 热区只有文字大小（只有正中央能点），contentShape 对它无效；
         // 手势 + contentShape 则让整个胶囊区域都可点
-        .contentShape(RoundedRectangle(cornerRadius: 6))
+        .contentShape(RoundedRectangle(cornerRadius: 5))
         .onTapGesture { toggleListening() }
         .onHover { inside in
             if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() }
