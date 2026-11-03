@@ -7,6 +7,7 @@
 //
 
 import Cocoa
+import SwiftUI
 import MASShortcut
 import LaunchAtLogin
 
@@ -21,7 +22,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     var anewShortcutTimer: Timer?
     var delayTimer: Timer?
 
-    var mainWindowController: MainWindowController?
+    var mainWindow: NSWindow?
 
     /// 记录停用键当前是否处于按下状态，用于边沿检测，避免组合键变化时重复触发
     private var isDeactivateModifierPressed = false
@@ -41,15 +42,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         NSApp.setActivationPolicy(.accessory)
 
-        if defaults[.enableMenuBarIcon] {
-            sharedAppDelegate?.statusItemController.showInMenuBar()
-        } else {
-            sharedAppDelegate?.statusItemController.hideInMenuBar()
-        }
-
-        if defaults[.enableMenuBarIconShowHideKey] {
-            registerMenubarIconShortcut()
-        }
+        // 菜单栏图标始终显示（macOS 支持 ⌘+拖动移出；移出后重启应用即恢复）
+        sharedAppDelegate?.statusItemController.showInMenuBar()
 
         shortcutEnableMonitor()
 
@@ -75,14 +69,25 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showMainWindow() {
-        if let rootViewController = mainWindowController {
-            rootViewController.showWindow(nil)
+        if let window = mainWindow {
+            window.makeKeyAndOrderFront(nil)
         } else {
-            let storyboard = NSStoryboard(name: "Main", bundle: nil)
-            let viewController = storyboard.instantiateController(withIdentifier: MainWindowController.className)
-            let rootViewController = viewController as? MainWindowController
-            mainWindowController = rootViewController
-            mainWindowController?.showWindow(nil)
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 600, height: 480),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                backing: .buffered,
+                defer: false)
+            window.title = "Thors"
+            window.contentView = NSHostingView(rootView: MainView())
+            window.setFrameAutosaveName("MainWindow")
+            // 仅在无历史位置时居中；有记忆位置则恢复，避免覆盖
+            if !window.setFrameUsingName("MainWindow") {
+                window.center()
+            }
+            // 关键：防止关闭窗口时系统额外释放导致野指针崩溃
+            window.isReleasedWhenClosed = false
+            mainWindow = window
+            window.makeKeyAndOrderFront(nil)
         }
 
         NSApp.activate(ignoringOtherApps: true)
@@ -166,34 +171,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         defaults[.EnableShortcut] = true
         ShortcutMonitor.register()
-    }
-
-    func registerMenubarIconShortcut() {
-        let modifierFlags = NSEvent.ModifierFlags.shift.rawValue |
-            NSEvent.ModifierFlags.control.rawValue |
-            NSEvent.ModifierFlags.option.rawValue |
-            NSEvent.ModifierFlags.command.rawValue
-        let shortcut = MASShortcut(keyCode: kVK_ANSI_T, modifierFlags: NSEvent.ModifierFlags(rawValue: modifierFlags))
-        MASShortcutMonitor.shared().register(shortcut, withAction: {
-            defaults[.enableMenuBarIcon] = !defaults[.enableMenuBarIcon]
-
-            if defaults[.enableMenuBarIcon] {
-                sharedAppDelegate?.statusItemController.showInMenuBar()
-            } else {
-                sharedAppDelegate?.statusItemController.hideInMenuBar()
-            }
-
-            NotificationCenter.default.post(name: .updateMenuBarToggleState, object: nil)
-        })
-    }
-
-    func unregisterMenubarIconShortcut() {
-        let modifierFlags = NSEvent.ModifierFlags.shift.rawValue |
-            NSEvent.ModifierFlags.control.rawValue |
-            NSEvent.ModifierFlags.option.rawValue |
-            NSEvent.ModifierFlags.command.rawValue
-        let shortcut = MASShortcut(keyCode: kVK_ANSI_T, modifierFlags: NSEvent.ModifierFlags(rawValue: modifierFlags))
-        MASShortcutMonitor.shared().unregisterShortcut(shortcut)
     }
 
 }

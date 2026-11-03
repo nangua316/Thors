@@ -6,10 +6,10 @@
 "1fT-Qh-dE2.title" = "多久后重新开启:";
 
 /* Class = "NSButtonCell"; title = "Quit Thor"; ObjectID = "2nX-9N-OOj"; */
-"2nX-9N-OOj.title" = "退出 Thor";
+"2nX-9N-OOj.title" = "退出 Thors";
 
 /* Class = "NSMenuItem"; title = "Quit Thor"; ObjectID = "4sb-4s-VLi"; */
-"4sb-4s-VLi.title" = "退出 Thor";
+"4sb-4s-VLi.title" = "退出 Thors";
 
 /* Class = "NSMenu"; title = "Main Menu"; ObjectID = "AYu-sK-qS6"; */
 "AYu-sK-qS6.title" = "主窗口";

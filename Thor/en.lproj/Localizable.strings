@@ -17,3 +17,47 @@
 "Choose App, File or Folder" = "Choose App, File or Folder";
 
 "Apps will be launched directly; files and folders will be opened with the default app." = "Apps will be launched directly; files and folders will be opened with the default app.";
+
+"Shortcuts" = "Shortcuts";
+
+"Settings" = "Settings";
+
+"Launch at Login" = "Launch at Login";
+
+"Enable Shortcuts" = "Enable Shortcuts";
+
+"Show in Menu Bar" = "Show in Menu Bar";
+
+"Menu Bar Icon Toggle Shortcut" = "Menu Bar Icon Toggle Shortcut";
+
+"Double-Tap Modifier to Disable" = "Double-Tap Modifier to Disable";
+
+"Modifier" = "Modifier";
+
+"Re-enable Delay" = "Re-enable Delay";
+
+"Delete" = "Delete";
+
+"Add App, File or Folder" = "Add App, File or Folder";
+
+"Quit Thors" = "Quit Thors";
+
+"Press Shortcut" = "Press Shortcut";
+
+"Click to Record" = "Click to Record";
+
+"Reset" = "Reset";
+
+"Clear the shortcut of this item" = "Clear the shortcut of this item";
+
+"Delete Selected" = "Delete Selected";
+
+"Shortcut Conflict" = "Shortcut Conflict";
+
+"Already used by %@. Please choose another one." = "Already used by %@. Please choose another one.";
+
+"OK" = "OK";
+
+"Clear Shortcut" = "Clear Shortcut";
+
+"Taken by %@" = "Taken by %@";

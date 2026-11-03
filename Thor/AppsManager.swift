@@ -10,34 +10,46 @@ import Foundation
 import MASShortcut
 import OSLog
 
-class AppsManager: NSObject {
+class AppsManager: NSObject, ObservableObject {
 
     // MARK: Properties
 
     static let manager = AppsManager()
 
-    @objc dynamic var selectedApps = [AppModel]()
+    /// didSet 里发出 objectWillChange，驱动 SwiftUI 列表刷新
+    @objc dynamic var selectedApps = [AppModel]() {
+        didSet {
+            objectWillChange.send()
+        }
+    }
+
+    /// 当前正在录制快捷键的条目 URL（同一时间只允许一个）。
+    /// 必须放在单例里而不是录制视图的 @State——SwiftUI List 会整体重建
+    /// （右键菜单、切标签等都会触发），@State 会丢，导致「点了没反应」
+    var recordingAppURL: URL? {
+        didSet {
+            objectWillChange.send()
+        }
+    }
 
     private var closure: (([AppModel]) -> Void)!
 
     private var selectedAppsFilePath: String {
         let dir = NSSearchPathForDirectoriesInDomains(.applicationSupportDirectory, .userDomainMask, true).first
-        let key = kCFBundleNameKey as String
 
-        guard let appSupportDir = dir, let appName = Bundle.main.infoDictionary![key] as? String else {
+        // 用 bundle ID 作为目录名，确保各版本（Thor / Thors / ThorsDev）数据完全隔离，
+        // 不能再用 CFBundleName——名称相近时会意外共用数据目录
+        let appName = Bundle.main.bundleIdentifier
+            ?? (Bundle.main.infoDictionary?["CFBundleName"] as? String)
+            ?? "Thors"
+
+        guard let appSupportDir = dir else {
             return ""
         }
 
-        var appDir = appSupportDir.appendingPathComponent(appName)
+        let appDir = appSupportDir.appendingPathComponent(appName)
         if !FileManager.default.fileExists(atPath: appDir) {
-            // Backward compatibility
-            let backwardAppDir = appSupportDir.appendingPathComponent("Thor")
-
-            if !FileManager.default.fileExists(atPath: backwardAppDir) {
-                _ = try? FileManager.default.createDirectory(atPath: appDir, withIntermediateDirectories: true)
-            } else {
-                appDir = backwardAppDir
-            }
+            _ = try? FileManager.default.createDirectory(atPath: appDir, withIntermediateDirectories: true)
         }
 
         return appDir.appendingPathComponent("apps.json")
@@ -57,6 +69,8 @@ class AppsManager: NSObject {
         guard let app = app else { return }
 
         ShortcutMonitor.unregister()
+        // 属性级修改不触发 selectedApps 的 didSet，需手动通知 SwiftUI 刷新
+        objectWillChange.send()
 
         if let existedApp = selectedApps.filter({ $0 == app }).first {
             // 已存在：仅在明确传入了新快捷键时更新，避免「重复添加」把原快捷键清空
@@ -68,9 +82,22 @@ class AppsManager: NSObject {
             selectedApps.append(app)
         }
 
-        if saveData(to: selectedAppsFilePath) {
-            ShortcutMonitor.register()
-        }
+        // 无论写盘成功与否都要恢复快捷键注册，
+        // 否则写盘失败会导致所有全局快捷键静默失效
+        _ = saveData(to: selectedAppsFilePath)
+        ShortcutMonitor.register()
+    }
+
+    /// 清除单个条目的快捷键（行内「重置」按钮 / 录制时按 Delete）
+    func clearShortcut(_ app: AppModel) {
+        ShortcutMonitor.unregister()
+        // 属性级修改不触发 selectedApps 的 didSet，需手动通知 SwiftUI 刷新
+        objectWillChange.send()
+
+        app.shortcut = nil
+
+        _ = saveData(to: selectedAppsFilePath)
+        ShortcutMonitor.register()
     }
 
     func delete(_ index: Int) {
@@ -80,16 +107,19 @@ class AppsManager: NSObject {
 
         selectedApps.remove(at: index)
 
-        if saveData(to: selectedAppsFilePath) {
-            ShortcutMonitor.register()
-        }
+        _ = saveData(to: selectedAppsFilePath)
+        ShortcutMonitor.register()
     }
 
     func loadApps(from path: String) {
         do {
             var data = try Data(contentsOf: URL(fileURLWithPath: path))
             if let apps = try JSONSerialization.jsonObject(with: data) as? [[String: String]] {
-                selectedApps = apps.compactMap { AppModel(jsonValue: $0) }
+                // 按 URL 去重（SwiftUI List 的 ForEach 要求 id 唯一，重复会导致崩溃）
+                var seen = Set<String>()
+                selectedApps = apps.compactMap { AppModel(jsonValue: $0) }.filter {
+                    seen.insert($0.appBundleURL.absoluteString).inserted
+                }
             } else {
                 data = try Data(contentsOf: URL(fileURLWithPath: path).deletingPathExtension())
                 if let apps = try NSKeyedUnarchiver.unarchivedObject(ofClasses: [NSDictionary.self,
@@ -109,13 +139,11 @@ class AppsManager: NSObject {
         }
     }
 
-    func move(with indexes: [Int], to row: Int) {
-        let apps = indexes.map { selectedApps[$0] }
-        let target = row - indexes.filter { $0 < row }.count
-        for (idx, index) in indexes.enumerated() {
-            selectedApps.remove(at: index - idx)
-        }
-        selectedApps.insert(contentsOf: apps, at: target)
+    /// SwiftUI 拖拽排序语义（fromOffsets/toOffset）
+    func move(from source: IndexSet, to destination: Int) {
+        var apps = selectedApps
+        apps.move(fromOffsets: source, toOffset: destination)
+        selectedApps = apps
 
         _ = saveData(to: selectedAppsFilePath)
     }

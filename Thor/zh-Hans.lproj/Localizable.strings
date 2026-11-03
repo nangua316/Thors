@@ -23,3 +23,47 @@
 "Choose App, File or Folder" = "选择应用、文件或文件夹";
 
 "Apps will be launched directly; files and folders will be opened with the default app." = "应用将直接启动；文件和文件夹将用默认程序打开。";
+
+"Shortcuts" = "快捷键";
+
+"Settings" = "设置";
+
+"Launch at Login" = "登录时启动";
+
+"Enable Shortcuts" = "启用快捷键";
+
+"Show in Menu Bar" = "在菜单栏显示图标";
+
+"Menu Bar Icon Toggle Shortcut" = "菜单栏图标显隐快捷键";
+
+"Double-Tap Modifier to Disable" = "双击修饰键暂时停用";
+
+"Modifier" = "修饰键";
+
+"Re-enable Delay" = "自动恢复延迟";
+
+"Delete" = "删除";
+
+"Add App, File or Folder" = "添加应用、文件或文件夹";
+
+"Quit Thors" = "退出 Thors";
+
+"Press Shortcut" = "按下快捷键";
+
+"Click to Record" = "点击录制";
+
+"Reset" = "重置";
+
+"Clear the shortcut of this item" = "清除该条目的快捷键";
+
+"Delete Selected" = "删除选中项";
+
+"Shortcut Conflict" = "快捷键冲突";
+
+"Already used by %@. Please choose another one." = "已被「%@」占用，请换一个组合键。";
+
+"OK" = "好";
+
+"Clear Shortcut" = "清除快捷键";
+
+"Taken by %@" = "已被 %@ 占用";
