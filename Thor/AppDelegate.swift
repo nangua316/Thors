@@ -23,6 +23,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     var mainWindowController: MainWindowController?
 
+    /// 记录停用键当前是否处于按下状态，用于边沿检测，避免组合键变化时重复触发
+    private var isDeactivateModifierPressed = false
+
     @IBOutlet weak var statusItemController: StatusItemController!
 
     // MARK: Life cycle
@@ -92,32 +95,51 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         let shortcutActivateHandler = { (event: NSEvent) in
             let anewShortcutInterval: TimeInterval = defaults[.DelayInterval]
-            let deactivateKey = MASShortcut.supportedModifiers[defaults[.DeactivateKey]]
-            let modifier = event.modifierFlags.intersection(deactivateKey)
+            // 防止异常的用户默认值越界崩溃（正常值是弹出框索引 0-3）
+            let deactivateIndex = min(max(defaults[.DeactivateKey], 0), MASShortcut.supportedModifiers.count - 1)
+            let deactivateKey = MASShortcut.supportedModifiers[deactivateIndex]
+            let allModifiers: NSEvent.ModifierFlags = [.shift, .control, .option, .command]
 
-            if modifier == deactivateKey && defaults[.EnableDeactivateKey] {
-                if self.isGoingToDisableShortcut {
-                    self.isGoingToDisableShortcut = false
+            // 边沿检测 + 要求停用键是唯一按着的修饰键：
+            // 否则按住 Cmd 打字时敲击 Shift 也会被当成「按下 Shift」
+            let containsDeactivate = event.modifierFlags.intersection(deactivateKey) == deactivateKey
+            let isPressed = event.modifierFlags.intersection(allModifiers) == deactivateKey
 
-                    ShortcutMonitor.unregister()
-                    defaults[.EnableShortcut] = false
+            // flag 跟踪停用键的物理按下状态；触发则要求它是唯一修饰键的按下沿
+            guard isPressed, !self.isDeactivateModifierPressed, defaults[.EnableDeactivateKey] else {
+                self.isDeactivateModifierPressed = containsDeactivate
+                return
+            }
+            self.isDeactivateModifierPressed = true
 
-                    self.anewShortcutTimer = Timer(timeInterval: anewShortcutInterval,
-                                                   target: self,
-                                                   selector: #selector(self.anewShortcutEnable),
-                                                   userInfo: nil,
-                                                   repeats: false)
-                    RunLoop.current.add(self.anewShortcutTimer!, forMode: RunLoop.Mode.common)
-                } else {
-                    self.isGoingToDisableShortcut = true
+            if self.isGoingToDisableShortcut {
+                self.isGoingToDisableShortcut = false
 
-                    self.delayTimer = Timer(timeInterval: delayInterval,
-                                            target: self,
-                                            selector: #selector(self.checkShortcutEnable(_:)),
-                                            userInfo: nil,
-                                            repeats: false)
-                    RunLoop.current.add(self.delayTimer!, forMode: RunLoop.Mode.common)
-                }
+                // 失效可能尚未触发的另一分支定时器，避免状态错乱
+                self.delayTimer?.invalidate()
+                self.delayTimer = nil
+
+                ShortcutMonitor.unregister()
+                defaults[.EnableShortcut] = false
+
+                self.anewShortcutTimer = Timer(timeInterval: anewShortcutInterval,
+                                               target: self,
+                                               selector: #selector(self.anewShortcutEnable),
+                                               userInfo: nil,
+                                               repeats: false)
+                RunLoop.current.add(self.anewShortcutTimer!, forMode: RunLoop.Mode.common)
+            } else {
+                self.isGoingToDisableShortcut = true
+
+                self.anewShortcutTimer?.invalidate()
+                self.anewShortcutTimer = nil
+
+                self.delayTimer = Timer(timeInterval: delayInterval,
+                                        target: self,
+                                        selector: #selector(self.checkShortcutEnable(_:)),
+                                        userInfo: nil,
+                                        repeats: false)
+                RunLoop.current.add(self.delayTimer!, forMode: RunLoop.Mode.common)
             }
         }
 

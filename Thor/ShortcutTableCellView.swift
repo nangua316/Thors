@@ -23,7 +23,7 @@ class ShortcutTableCellView: NSTableCellView {
         shortcutView.shortcutValueChange = nil
         shortcutView.shortcutValue = shortcut
         shortcutView.shortcutValueChange = { sender in
-            shortcutValueChange(sender?.shortcutValue)
+            shortcutValueChange(sender.shortcutValue)
         }
     }
 

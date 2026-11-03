@@ -14,8 +14,9 @@ class StatusItemController: NSObject, NSMenuDelegate {
     // MARK: Properties
 
     var statusItem: NSStatusItem?
-    let updaterController = SPUStandardUpdaterController(startingUpdater: true,
-                                                         updaterDelegate: nil, userDriverDelegate: nil)
+    // 自动更新已禁用：自行分发的版本不应指向原作者的更新服务器
+    private let updaterController = SPUStandardUpdaterController(startingUpdater: false,
+                                                                 updaterDelegate: nil, userDriverDelegate: nil)
 
     @IBOutlet weak var statusMenu: NSMenu!
     @IBOutlet weak var versionMenuItem: NSMenuItem!
@@ -92,8 +93,8 @@ class StatusItemController: NSObject, NSMenuDelegate {
         statusItem?.button?.image = NSImage(named: "menu-item")
         statusItem?.menu = statusMenu
 
-        updateMenuItem.target = updaterController
-        updateMenuItem.action = #selector(SPUStandardUpdaterController.checkForUpdates(_:))
+        // 隐藏「检查更新」菜单项（自动更新已禁用）
+        updateMenuItem.isHidden = true
     }
 
     func hideInMenuBar() {

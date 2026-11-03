@@ -7,27 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		635363151D0FF2B00094EFCE /* Defaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635363141D0FF2B00094EFCE /* Defaults.swift */; };
-		638E33F41CFEB31900069198 /* ShortcutTableCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638E33F31CFEB31900069198 /* ShortcutTableCellView.swift */; };
-		63AFC3521D89452C00F65803 /* NSObject+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63AFC3511D89452C00F65803 /* NSObject+Extension.swift */; };
-		99FD6B79AE3534EDDB5FB0EA /* Pods_Thor.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 12429CF05A48A6408B4A64C8 /* Pods_Thor.framework */; };
-		B2B04B781CC74DC7005C9BEF /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B04B771CC74DC7005C9BEF /* MainWindowController.swift */; };
-		B2D65A071CDAF2D500E39A65 /* NSApplication+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D65A061CDAF2D500E39A65 /* NSApplication+Extension.swift */; };
-		B2E1B0441CC48CD900FB687F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0431CC48CD900FB687F /* AppDelegate.swift */; };
+		0236D9EC755543282AB21F57 /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F635FB1CD35BDD00E1232D /* String+Extension.swift */; };
+		031D21047952A11CA80A40B4 /* en.lproj in Resources */ = {isa = PBXBuildFile; fileRef = 192A0B4E1CDDD6283C8A26FA /* en.lproj */; };
+		073299A91C07982A8D453CA2 /* ShortcutMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E166F33F1CE781EC00F7C7B8 /* ShortcutMonitor.swift */; };
+		07E5A4E49B50978CC059B5B3 /* NSApplication+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D65A061CDAF2D500E39A65 /* NSApplication+Extension.swift */; };
+		1F1752221EEB83386F6DBFDE /* MASShortcut in Frameworks */ = {isa = PBXBuildFile; productRef = AB3A366275EC89DAD626BB45 /* MASShortcut */; };
+		319677D392462F358343F365 /* TOLWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0681CC4CDD100FB687F /* TOLWindowController.swift */; };
+		4C6666337D8074F95795205F /* ShortcutTableCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638E33F31CFEB31900069198 /* ShortcutTableCellView.swift */; };
+		5AD68E20B670DCAD8B8D0531 /* Constant.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B05A1CC4AE2600FB687F /* Constant.swift */; };
+		6A993D3AAE1363BBAA2D504C /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = F168552FA050A1F94F94BE96 /* Sparkle */; };
+		8647D3BF90F730386344462C /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0521CC4A81D00FB687F /* AppModel.swift */; };
+		86E83474E4F52BF8A9B3F03A /* NSObject+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63AFC3511D89452C00F65803 /* NSObject+Extension.swift */; };
+		8A250F525E0A1D3706D090C0 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E166F32A1CE4B7E300F7C7B8 /* StatusItemController.swift */; };
+		975050A7EC03DF6720B6CA1E /* MainWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2B04B771CC74DC7005C9BEF /* MainWindowController.swift */; };
 		B2E1B0481CC48CD900FB687F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2E1B0471CC48CD900FB687F /* Assets.xcassets */; };
 		B2E1B04B1CC48CD900FB687F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B2E1B0491CC48CD900FB687F /* Main.storyboard */; };
-		B2E1B0531CC4A81D00FB687F /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0521CC4A81D00FB687F /* AppModel.swift */; };
-		B2E1B0571CC4A85700FB687F /* AppsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0561CC4A85700FB687F /* AppsManager.swift */; };
-		B2E1B05B1CC4AE2600FB687F /* Constant.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B05A1CC4AE2600FB687F /* Constant.swift */; };
-		B2E1B05D1CC4AE4500FB687F /* DefaultsKeys+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B05C1CC4AE4500FB687F /* DefaultsKeys+Extension.swift */; };
-		B2E1B0691CC4CDD100FB687F /* TOLWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0681CC4CDD100FB687F /* TOLWindowController.swift */; };
-		B2E1B06B1CC4D49800FB687F /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B06A1CC4D49800FB687F /* SettingsViewController.swift */; };
-		B2F635FC1CD35BDD00E1232D /* String+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2F635FB1CD35BDD00E1232D /* String+Extension.swift */; };
+		BD0BB4E390CA4ADD367A8C49 /* AppsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0561CC4A85700FB687F /* AppsManager.swift */; };
 		BE6B4B5527D511020080F323 /* LaunchAtLogin in Frameworks */ = {isa = PBXBuildFile; productRef = BE6B4B5427D511020080F323 /* LaunchAtLogin */; };
+		D0D5C24C7B9772B1AF6C7FED /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0431CC48CD900FB687F /* AppDelegate.swift */; };
+		DA8057598F6F16243E572930 /* DefaultsKeys+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B05C1CC4AE4500FB687F /* DefaultsKeys+Extension.swift */; };
 		E14196061D9F5A7D00ABBD8C /* zh-Hans.lproj in Resources */ = {isa = PBXBuildFile; fileRef = E14196051D9F5A7D00ABBD8C /* zh-Hans.lproj */; };
-		E166F32B1CE4B7E300F7C7B8 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E166F32A1CE4B7E300F7C7B8 /* StatusItemController.swift */; };
-		E166F3391CE7801A00F7C7B8 /* ShortcutListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E166F3371CE7801A00F7C7B8 /* ShortcutListViewController.swift */; };
-		E166F3401CE781EC00F7C7B8 /* ShortcutMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E166F33F1CE781EC00F7C7B8 /* ShortcutMonitor.swift */; };
+		E5842A46AD7A1B3077F75DDC /* SettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B06A1CC4D49800FB687F /* SettingsViewController.swift */; };
+		F8C69AF92FDF3FBBC2E40FAD /* ShortcutListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E166F3371CE7801A00F7C7B8 /* ShortcutListViewController.swift */; };
+		FD9BFE6C4E5A4887726AD07E /* Defaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635363141D0FF2B00094EFCE /* Defaults.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -44,7 +46,7 @@
 
 /* Begin PBXFileReference section */
 		12429CF05A48A6408B4A64C8 /* Pods_Thor.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Thor.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5E4A4A5B4E51247E9CC67238 /* Pods-Thor.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Thor.debug.xcconfig"; path = "Pods/Target Support Files/Pods-Thor/Pods-Thor.debug.xcconfig"; sourceTree = "<group>"; };
+		192A0B4E1CDDD6283C8A26FA /* en.lproj */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = en.lproj; path = en.lproj; sourceTree = "<group>"; };
 		635363141D0FF2B00094EFCE /* Defaults.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Defaults.swift; sourceTree = "<group>"; };
 		638E33F31CFEB31900069198 /* ShortcutTableCellView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShortcutTableCellView.swift; sourceTree = "<group>"; };
 		63AFC3511D89452C00F65803 /* NSObject+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSObject+Extension.swift"; sourceTree = "<group>"; };
@@ -62,7 +64,6 @@
 		B2E1B0681CC4CDD100FB687F /* TOLWindowController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TOLWindowController.swift; sourceTree = "<group>"; };
 		B2E1B06A1CC4D49800FB687F /* SettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SettingsViewController.swift; sourceTree = "<group>"; };
 		B2F635FB1CD35BDD00E1232D /* String+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "String+Extension.swift"; sourceTree = "<group>"; };
-		DD2E56EBC04CE95CF2361EC5 /* Pods-Thor.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Thor.release.xcconfig"; path = "Pods/Target Support Files/Pods-Thor/Pods-Thor.release.xcconfig"; sourceTree = "<group>"; };
 		E1002A341D9F51C000C21721 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Main.strings"; sourceTree = "<group>"; };
 		E14196051D9F5A7D00ABBD8C /* zh-Hans.lproj */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "zh-Hans.lproj"; sourceTree = "<group>"; };
 		E166F32A1CE4B7E300F7C7B8 /* StatusItemController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = StatusItemController.swift; sourceTree = "<group>"; };
@@ -77,7 +78,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				BE6B4B5527D511020080F323 /* LaunchAtLogin in Frameworks */,
-				99FD6B79AE3534EDDB5FB0EA /* Pods_Thor.framework in Frameworks */,
+				1F1752221EEB83386F6DBFDE /* MASShortcut in Frameworks */,
+				6A993D3AAE1363BBAA2D504C /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -117,7 +119,6 @@
 			children = (
 				B2E1B0421CC48CD900FB687F /* Thor */,
 				B2E1B0411CC48CD900FB687F /* Products */,
-				FDE9A764C147F4A861F86FE1 /* Pods */,
 				7D3C22423A5AE7C6F35BDFB8 /* Frameworks */,
 			);
 			sourceTree = "<group>";
@@ -143,6 +144,7 @@
 				B2E1B0471CC48CD900FB687F /* Assets.xcassets */,
 				B2E1B0491CC48CD900FB687F /* Main.storyboard */,
 				E1ED9838212B25AD008FCB7D /* Supporting Files */,
+				192A0B4E1CDDD6283C8A26FA /* en.lproj */,
 			);
 			path = Thor;
 			sourceTree = "<group>";
@@ -186,15 +188,6 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
-		FDE9A764C147F4A861F86FE1 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				5E4A4A5B4E51247E9CC67238 /* Pods-Thor.debug.xcconfig */,
-				DD2E56EBC04CE95CF2361EC5 /* Pods-Thor.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -202,12 +195,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = B2E1B04F1CC48CD900FB687F /* Build configuration list for PBXNativeTarget "Thor" */;
 			buildPhases = (
-				9DD9BD1D0D0ED608494DBE8F /* [CP] Check Pods Manifest.lock */,
-				B2E1B03C1CC48CD900FB687F /* Sources */,
+				B61685A47E7C49C4D296E3E4 /* Sources */,
 				B2E1B03D1CC48CD900FB687F /* Frameworks */,
 				B2E1B03E1CC48CD900FB687F /* Resources */,
-				7104CD680FD6ED7343226604 /* [CP] Embed Pods Frameworks */,
-				E13F5A3A245FDCD300E923F6 /* ShellScript */,
 				E1F735D52479679300E3D85E /* CopyFiles */,
 				BE6B4B5627D511110080F323 /* ShellScript */,
 			);
@@ -218,6 +208,8 @@
 			name = Thor;
 			packageProductDependencies = (
 				BE6B4B5427D511020080F323 /* LaunchAtLogin */,
+				AB3A366275EC89DAD626BB45 /* MASShortcut */,
+				F168552FA050A1F94F94BE96 /* Sparkle */,
 			);
 			productName = Thor;
 			productReference = B2E1B0401CC48CD900FB687F /* Thor.app */;
@@ -260,6 +252,8 @@
 			mainGroup = B2E1B0371CC48CD900FB687F;
 			packageReferences = (
 				BE6B4B5327D511020080F323 /* XCRemoteSwiftPackageReference "LaunchAtLogin" */,
+				70F1601C18092F2552E1A37D /* XCRemoteSwiftPackageReference "MASShortcut" */,
+				5D49DBBB0242AAC0008A8A1A /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			productRefGroup = B2E1B0411CC48CD900FB687F /* Products */;
 			projectDirPath = "";
@@ -278,50 +272,13 @@
 				B2E1B0481CC48CD900FB687F /* Assets.xcassets in Resources */,
 				B2E1B04B1CC48CD900FB687F /* Main.storyboard in Resources */,
 				E14196061D9F5A7D00ABBD8C /* zh-Hans.lproj in Resources */,
+				031D21047952A11CA80A40B4 /* en.lproj in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		7104CD680FD6ED7343226604 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Thor/Pods-Thor-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/MASShortcut/MASShortcut.framework",
-				"${PODS_ROOT}/Sparkle/Sparkle.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/MASShortcut.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Sparkle.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Thor/Pods-Thor-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		9DD9BD1D0D0ED608494DBE8F /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Thor-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
 		BE6B4B5627D511110080F323 /* ShellScript */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -339,46 +296,29 @@
 			shellPath = /bin/sh;
 			shellScript = "\"${BUILT_PRODUCTS_DIR}/LaunchAtLogin_LaunchAtLogin.bundle/Contents/Resources/copy-helper-swiftpm.sh\"\n";
 		};
-		E13F5A3A245FDCD300E923F6 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/SwiftLint/swiftlint\"\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		B2E1B03C1CC48CD900FB687F /* Sources */ = {
+		B61685A47E7C49C4D296E3E4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B2E1B06B1CC4D49800FB687F /* SettingsViewController.swift in Sources */,
-				B2F635FC1CD35BDD00E1232D /* String+Extension.swift in Sources */,
-				B2E1B0531CC4A81D00FB687F /* AppModel.swift in Sources */,
-				63AFC3521D89452C00F65803 /* NSObject+Extension.swift in Sources */,
-				E166F3391CE7801A00F7C7B8 /* ShortcutListViewController.swift in Sources */,
-				635363151D0FF2B00094EFCE /* Defaults.swift in Sources */,
-				B2E1B0691CC4CDD100FB687F /* TOLWindowController.swift in Sources */,
-				638E33F41CFEB31900069198 /* ShortcutTableCellView.swift in Sources */,
-				B2E1B05B1CC4AE2600FB687F /* Constant.swift in Sources */,
-				B2E1B05D1CC4AE4500FB687F /* DefaultsKeys+Extension.swift in Sources */,
-				B2B04B781CC74DC7005C9BEF /* MainWindowController.swift in Sources */,
-				B2E1B0441CC48CD900FB687F /* AppDelegate.swift in Sources */,
-				B2E1B0571CC4A85700FB687F /* AppsManager.swift in Sources */,
-				E166F32B1CE4B7E300F7C7B8 /* StatusItemController.swift in Sources */,
-				E166F3401CE781EC00F7C7B8 /* ShortcutMonitor.swift in Sources */,
-				B2D65A071CDAF2D500E39A65 /* NSApplication+Extension.swift in Sources */,
+				D0D5C24C7B9772B1AF6C7FED /* AppDelegate.swift in Sources */,
+				5AD68E20B670DCAD8B8D0531 /* Constant.swift in Sources */,
+				4C6666337D8074F95795205F /* ShortcutTableCellView.swift in Sources */,
+				8A250F525E0A1D3706D090C0 /* StatusItemController.swift in Sources */,
+				319677D392462F358343F365 /* TOLWindowController.swift in Sources */,
+				975050A7EC03DF6720B6CA1E /* MainWindowController.swift in Sources */,
+				F8C69AF92FDF3FBBC2E40FAD /* ShortcutListViewController.swift in Sources */,
+				E5842A46AD7A1B3077F75DDC /* SettingsViewController.swift in Sources */,
+				DA8057598F6F16243E572930 /* DefaultsKeys+Extension.swift in Sources */,
+				0236D9EC755543282AB21F57 /* String+Extension.swift in Sources */,
+				07E5A4E49B50978CC059B5B3 /* NSApplication+Extension.swift in Sources */,
+				86E83474E4F52BF8A9B3F03A /* NSObject+Extension.swift in Sources */,
+				BD0BB4E390CA4ADD367A8C49 /* AppsManager.swift in Sources */,
+				073299A91C07982A8D453CA2 /* ShortcutMonitor.swift in Sources */,
+				FD9BFE6C4E5A4887726AD07E /* Defaults.swift in Sources */,
+				8647D3BF90F730386344462C /* AppModel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -507,17 +447,16 @@
 		};
 		B2E1B0501CC48CD900FB687F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5E4A4A5B4E51247E9CC67238 /* Pods-Thor.debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Thor/Thor.entitlements;
-				CODE_SIGN_IDENTITY = "Mac Developer";
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 35;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_TEAM = 4Y65NZLKET;
+				ENABLE_DEBUG_DYLIB = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = Thor/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -527,8 +466,8 @@
 				);
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
 				MARKETING_VERSION = 1.5.16;
-				PRODUCT_BUNDLE_IDENTIFIER = me.alvinzhu.Thor;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = me.alvinzhu.Thor.dev;
+				PRODUCT_NAME = ThorDev;
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_OBJC_BRIDGING_HEADER = "";
@@ -539,7 +478,6 @@
 		};
 		B2E1B0511CC48CD900FB687F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = DD2E56EBC04CE95CF2361EC5 /* Pods-Thor.release.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -592,6 +530,22 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		5D49DBBB0242AAC0008A8A1A /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle.git";
+			requirement = {
+				branch = 2.x;
+				kind = branch;
+			};
+		};
+		70F1601C18092F2552E1A37D /* XCRemoteSwiftPackageReference "MASShortcut" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/shpakovski/MASShortcut.git";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
 		BE6B4B5327D511020080F323 /* XCRemoteSwiftPackageReference "LaunchAtLogin" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/sindresorhus/LaunchAtLogin";
@@ -603,10 +557,20 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		AB3A366275EC89DAD626BB45 /* MASShortcut */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 70F1601C18092F2552E1A37D /* XCRemoteSwiftPackageReference "MASShortcut" */;
+			productName = MASShortcut;
+		};
 		BE6B4B5427D511020080F323 /* LaunchAtLogin */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = BE6B4B5327D511020080F323 /* XCRemoteSwiftPackageReference "LaunchAtLogin" */;
 			productName = LaunchAtLogin;
+		};
+		F168552FA050A1F94F94BE96 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5D49DBBB0242AAC0008A8A1A /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

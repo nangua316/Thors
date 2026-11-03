@@ -59,7 +59,10 @@ class AppsManager: NSObject {
         ShortcutMonitor.unregister()
 
         if let existedApp = selectedApps.filter({ $0 == app }).first {
-            existedApp.shortcut = shortcut
+            // 已存在：仅在明确传入了新快捷键时更新，避免「重复添加」把原快捷键清空
+            if let shortcut = shortcut {
+                existedApp.shortcut = shortcut
+            }
         } else {
             app.shortcut = shortcut
             selectedApps.append(app)

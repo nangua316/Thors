@@ -1,0 +1,19 @@
+/* English localizations */
+
+"Sure" = "OK";
+
+"Cancel" = "Cancel";
+
+"Delete this shortcut?" = "Delete this shortcut?";
+
+"Export Shortcuts To File" = "Export Shortcuts To File";
+
+"Import Shortcuts From File" = "Import Shortcuts From File";
+
+"Disable Shortcuts" = "Disable Shortcuts";
+
+"Enable Shortcuts" = "Enable Shortcuts";
+
+"Choose App, File or Folder" = "Choose App, File or Folder";
+
+"Apps will be launched directly; files and folders will be opened with the default app." = "Apps will be launched directly; files and folders will be opened with the default app.";

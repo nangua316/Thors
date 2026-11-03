@@ -8,7 +8,6 @@
 
 import Cocoa
 import MASShortcut
-import UniformTypeIdentifiers
 
 class ShortcutListViewController: NSViewController {
 
@@ -31,23 +30,26 @@ class ShortcutListViewController: NSViewController {
 
         tableView.registerForDraggedTypes([dragDropType])
 
-        observation = AppsManager.manager.observe(\.selectedApps, changeHandler: { [unowned self] (_, _) in
-            self.tableView.reloadData()
+        observation = AppsManager.manager.observe(\.selectedApps, changeHandler: { [weak self] (_, _) in
+            self?.tableView.reloadData()
         })
     }
 
     @IBAction func add(_ sender: AnyObject) {
         let openPanel = NSOpenPanel()
+        openPanel.title = "Choose App, File or Folder".localized()
+        openPanel.message = "Apps will be launched directly; files and folders will be opened with the default app.".localized()
         openPanel.allowsMultipleSelection = false
         openPanel.canChooseDirectories = true
         openPanel.canChooseFiles = true
-        openPanel.allowedContentTypes = [UTType.application, UTType.applicationBundle]
+        // 不限制类型：应用、文件、文件夹都可以选
+        openPanel.allowedContentTypes = []
         if let appDir = NSSearchPathForDirectoriesInDomains(.applicationDirectory, .localDomainMask, true).first {
             openPanel.directoryURL = URL(fileURLWithPath: appDir)
         }
         openPanel.beginSheetModal(for: view.window!, completionHandler: { (result) in
-            if result == NSApplication.ModalResponse.OK, let metaDataItem = NSMetadataItem(url: openPanel.urls.first!) {
-                let app = AppModel(item: metaDataItem)
+            if result == NSApplication.ModalResponse.OK, let url = openPanel.urls.first,
+               let app = AppModel(url: url) {
 
                 AppsManager.manager.save(app, shortcut: nil)
 
@@ -120,7 +122,10 @@ extension ShortcutListViewController: NSTableViewDataSource, NSTableViewDelegate
 
         guard let items = info.draggingPasteboard.pasteboardItems else { return false }
 
-        let indexes = items.compactMap { Int($0.string(forType: dragDropType)!) }
+        let indexes = items.compactMap { item -> Int? in
+            guard let indexString = item.string(forType: dragDropType) else { return nil }
+            return Int(indexString)
+        }
         if !indexes.isEmpty {
             AppsManager.manager.move(with: indexes, to: row)
 

@@ -19,3 +19,7 @@
 "Disable Shortcuts" = "停用快捷键";
 
 "Enable Shortcuts" = "启用快捷键";
+
+"Choose App, File or Folder" = "选择应用、文件或文件夹";
+
+"Apps will be launched directly; files and folders will be opened with the default app." = "应用将直接启动；文件和文件夹将用默认程序打开。";

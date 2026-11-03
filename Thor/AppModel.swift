@@ -23,44 +23,81 @@ class AppModel: NSObject {
     let appDisplayName: String
     var shortcut: MASShortcut?
 
+    /// 目标是否为应用包；文件和文件夹走「默认程序打开」逻辑
+    var isApplication: Bool {
+        return appBundleURL.pathExtension == "app"
+    }
+
     private enum InfoKeys: String {
         case appBundleURL, appDisplayName, shortcut, bookmark
     }
 
+    /// 图标缓存：按目标 URL 缓存已缩放的图标，避免列表滚动时反复读磁盘
+    /// NSCache 线程安全，且在系统内存紧张时自动淘汰，无需手动清理
+    private static let iconCache: NSCache<NSURL, NSImage> = {
+        let cache = NSCache<NSURL, NSImage>()
+        cache.countLimit = 200
+        return cache
+    }()
+
     var icon: NSImage? {
-        guard let bundle = Bundle(url: appBundleURL) else {
+        let cacheKey = appBundleURL as NSURL
+        if let cached = AppModel.iconCache.object(forKey: cacheKey) {
+            return cached
+        }
+
+        var image: NSImage?
+
+        if isApplication, let bundle = Bundle(url: appBundleURL) {
+            if let iconFileName = (bundle.infoDictionary?["CFBundleIconFile"]) as? String,
+               let iconFilePath = bundle.pathForImageResource(iconFileName) {
+                image = NSImage(contentsOfFile: iconFilePath)
+            } else if let iconName = (bundle.infoDictionary?["CFBundleIconName"]) as? String,
+                      let icon = bundle.image(forResource: iconName) {
+                // 复制后再改尺寸，避免污染 bundle 的共享缓存图像
+                image = icon.copy() as? NSImage
+            }
+        } else {
+            // 文件/文件夹使用系统图标（打开方式、Finder 图标）
+            image = (NSWorkspace.shared.icon(forFile: appBundleURL.path).copy() as? NSImage)
+        }
+
+        guard let iconImage = image else {
             return nil
         }
 
-        var iconImage: NSImage?
+        // 只改逻辑尺寸，保留原始分辨率，Retina 屏上图标依然清晰
+        iconImage.size = NSSize(width: 36, height: 36)
 
-        if let iconFileName = (bundle.infoDictionary?["CFBundleIconFile"]) as? String,
-           let iconFilePath = bundle.pathForImageResource(iconFileName) {
-            iconImage = NSImage(contentsOfFile: iconFilePath)
-        } else if let iconName = (bundle.infoDictionary?["CFBundleIconName"]) as? String,
-                  let image = bundle.image(forResource: iconName) {
-            iconImage = image
-        }
-
-        iconImage?.size = NSSize(width: 36, height: 36)
-
+        AppModel.iconCache.setObject(iconImage, forKey: cacheKey)
         return iconImage
     }
 
-    init?(item: NSMetadataItem) {
-        guard let path = item.value(forAttribute: kMDItemPath as String) as? String,
-              let displayName = item.value(forAttribute: kMDItemDisplayName as String) as? String,
-              let appBundle = Bundle(path: path) else {
+    init?(url: URL) {
+        let path = url.path
+        guard FileManager.default.fileExists(atPath: path) else {
             return nil
         }
 
-        self.appBundleURL = appBundle.bundleURL
-        self.appDisplayName = displayName
+        if url.pathExtension == "app" {
+            guard let bundle = Bundle(url: url) else { return nil }
+            self.appBundleURL = bundle.bundleURL
+            let info = bundle.infoDictionary
+            self.appDisplayName = (info?["CFBundleDisplayName"] as? String)
+                ?? (info?["CFBundleName"] as? String)
+                ?? url.deletingPathExtension().lastPathComponent
+        } else {
+            // 文件或文件夹：直接以 URL 为目标
+            self.appBundleURL = url
+            self.appDisplayName = url.lastPathComponent
+        }
     }
 
     init?(dict: NSDictionary) {
+        // 注意：不能校验文件是否存在——外置盘未挂载时如果丢弃条目，
+        // 随后的保存会把配置重写，导致快捷键绑定永久丢失
         guard let appBundle = dict.object(forKey: InfoKeys.appBundleURL.rawValue) as? String,
-              let bundleURL = URL(string: appBundle), Bundle(url: bundleURL) != nil,
+              let bundleURL = URL(string: appBundle),
               let displayName = dict.object(forKey: InfoKeys.appDisplayName.rawValue) as? String,
               let shortcut = dict.object(forKey: InfoKeys.shortcut.rawValue) as? MASShortcut else {
             if #available(macOS 11.0, *) {
@@ -75,8 +112,10 @@ class AppModel: NSObject {
     }
 
     init?(jsonValue: [String: String]) {
+        // 注意：不能校验文件是否存在——外置盘未挂载时如果丢弃条目，
+        // 随后的保存会把配置重写，导致快捷键绑定永久丢失
         guard let appBundle = jsonValue[InfoKeys.appBundleURL.rawValue],
-              let bundleURL = URL(string: appBundle), Bundle(url: bundleURL) != nil,
+              let bundleURL = URL(string: appBundle),
               let displayName = jsonValue[InfoKeys.appDisplayName.rawValue],
               let shortcutString = jsonValue[InfoKeys.shortcut.rawValue],
               let shortcut = MASShortcut(from: shortcutString) else {
@@ -260,19 +299,25 @@ extension MASShortcut {
 
         var modifiers = NSEvent.ModifierFlags(rawValue: 0)
         var keyCode = 0
+        var hasKeyCode = false
         for key in components {
             if let modifier = MASShortcut.inversedModifierMap[String(key)] {
                 guard !modifiers.contains(modifier) else { return nil }
                 modifiers.insert(modifier)
             } else if let code = MASShortcut.inversedKeycodeMap()[String(key)] {
                 // only support one key code
-                guard keyCode == 0 else { return nil }
+                // 注意: 不能用 keyCode == 0 判断，因为 kVK_ANSI_A 的值就是 0
+                guard !hasKeyCode else { return nil }
                 keyCode = code
+                hasKeyCode = true
             } else {
                 // invalid value
                 return nil
             }
         }
+
+        // 纯修饰键（如 "cmd"）不是合法快捷键
+        guard hasKeyCode else { return nil }
 
         self.init(keyCode: keyCode, modifierFlags: modifiers)
     }
