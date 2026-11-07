@@ -35,6 +35,23 @@ struct SettingsView: View {
             }
 
             Section {
+                HStack {
+                    Button("Export Shortcuts".localized()) {
+                        exportShortcuts()
+                    }
+                    Button("Import Shortcuts".localized()) {
+                        importShortcuts()
+                    }
+                    Spacer()
+                }
+            } header: {
+                Text("Backup".localized())
+            } footer: {
+                Text("Export your shortcut bindings to a file, or restore them from a previously exported file.".localized())
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
                 Toggle("Double-Tap Modifier to Disable", isOn: $enableDeactivateKey)
 
                 Picker("Modifier", selection: $deactivateKey) {
@@ -79,6 +96,29 @@ struct SettingsView: View {
     }
 
     // MARK: Bindings with side effects（对应老 SettingsViewController 的 IBAction 逻辑）
+
+    /// 导出快捷键绑定到文件（原菜单栏功能移入设置页）
+    private func exportShortcuts() {
+        let savePanel = NSSavePanel()
+        savePanel.title = "Export Shortcuts To File".localized()
+        savePanel.canCreateDirectories = true
+        savePanel.nameFieldStringValue = "thors_shortcuts"
+        savePanel.isExtensionHidden = false
+
+        guard savePanel.runModal() == .OK, let url = savePanel.url else { return }
+        _ = AppsManager.manager.saveData(to: url.path)
+    }
+
+    /// 从文件导入快捷键绑定（原菜单栏功能移入设置页）
+    private func importShortcuts() {
+        let openPanel = NSOpenPanel()
+        openPanel.title = "Import Shortcuts From File".localized()
+        openPanel.canChooseDirectories = false
+        openPanel.allowsMultipleSelection = false
+
+        guard openPanel.runModal() == .OK, let url = openPanel.url else { return }
+        AppsManager.manager.loadApps(from: url.path)
+    }
 
     private var shortcutEnabledBinding: Binding<Bool> {
         Binding(

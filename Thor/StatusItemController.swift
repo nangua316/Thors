@@ -55,33 +55,6 @@ class StatusItemController: NSObject, NSMenuDelegate {
         NSApp.terminate(self)
     }
 
-    @IBAction func exportShortcuts(_ sender: Any) {
-        let savePanel = NSSavePanel()
-        savePanel.title = "Export Shortcuts To File".localized()
-        savePanel.canCreateDirectories = true
-        savePanel.nameFieldStringValue = "thor_shortcuts"
-        savePanel.isExtensionHidden = false
-
-        let result = savePanel.runModal()
-
-        guard result == NSApplication.ModalResponse.OK, let url = savePanel.url else { return }
-
-        _ = AppsManager.manager.saveData(to: url.path)
-    }
-
-    @IBAction func importShortcuts(_ sender: Any) {
-        let openPanel = NSOpenPanel()
-        openPanel.title = "Import Shortcuts From File".localized()
-        openPanel.canChooseDirectories = false
-        openPanel.allowsMultipleSelection = false
-
-        let result = openPanel.runModal()
-
-        guard result == NSApplication.ModalResponse.OK, let url = openPanel.url else { return }
-
-        AppsManager.manager.loadApps(from: url.path)
-    }
-
     // MARK: Status bar
 
     func showInMenuBar() {

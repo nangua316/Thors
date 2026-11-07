@@ -114,19 +114,6 @@
                                 <action selector="toggleEnableState:" target="tdb-s2-QWr" id="iWk-U2-Khc"/>
                             </connections>
                         </menuItem>
-                        <menuItem isSeparatorItem="YES" id="8ld-uy-wtv"/>
-                        <menuItem title="Export Shortcuts" id="1jO-A6-scN">
-                            <modifierMask key="keyEquivalentModifierMask"/>
-                            <connections>
-                                <action selector="exportShortcuts:" target="tdb-s2-QWr" id="tbJ-Lh-IyE"/>
-                            </connections>
-                        </menuItem>
-                        <menuItem title="Import Shortcuts" id="QQw-cp-cqP">
-                            <modifierMask key="keyEquivalentModifierMask"/>
-                            <connections>
-                                <action selector="importShortcuts:" target="tdb-s2-QWr" id="EOd-RJ-0kt"/>
-                            </connections>
-                        </menuItem>
                         <menuItem isSeparatorItem="YES" id="WRo-Lh-hhC"/>
                         <menuItem title="Quit" id="RwK-Ds-RBj">
                             <modifierMask key="keyEquivalentModifierMask"/>

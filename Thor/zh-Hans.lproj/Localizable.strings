@@ -77,3 +77,11 @@
 "Temporarily Disable" = "临时停用";
 
 "Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay." = "双击所选修饰键，临时停用所有快捷键；经过延迟后自动恢复。";
+
+"Export Shortcuts" = "导出快捷键";
+
+"Import Shortcuts" = "导入快捷键";
+
+"Backup" = "备份";
+
+"Export your shortcut bindings to a file, or restore them from a previously exported file." = "将快捷键绑定导出为文件，或从之前导出的文件中恢复。";

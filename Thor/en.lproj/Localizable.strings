@@ -71,3 +71,11 @@
 "Temporarily Disable" = "Temporarily Disable";
 
 "Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay." = "Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay.";
+
+"Export Shortcuts" = "Export Shortcuts";
+
+"Import Shortcuts" = "Import Shortcuts";
+
+"Backup" = "Backup";
+
+"Export your shortcut bindings to a file, or restore them from a previously exported file." = "Export your shortcut bindings to a file, or restore them from a previously exported file.";
