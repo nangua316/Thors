@@ -35,23 +35,6 @@ struct SettingsView: View {
             }
 
             Section {
-                HStack {
-                    Button("Export Shortcuts".localized()) {
-                        exportShortcuts()
-                    }
-                    Button("Import Shortcuts".localized()) {
-                        importShortcuts()
-                    }
-                    Spacer()
-                }
-            } header: {
-                Text("Backup".localized())
-            } footer: {
-                Text("Export your shortcut bindings to a file, or restore them from a previously exported file.".localized())
-                    .foregroundStyle(.secondary)
-            }
-
-            Section {
                 Toggle("Double-Tap Modifier to Disable", isOn: $enableDeactivateKey)
 
                 Picker("Modifier", selection: $deactivateKey) {
@@ -75,6 +58,23 @@ struct SettingsView: View {
                 Text("Temporarily Disable".localized())
             } footer: {
                 Text("Double-tap the chosen modifier to turn all shortcuts off; they turn back on automatically after the delay.".localized())
+                    .foregroundStyle(.secondary)
+            }
+
+            Section {
+                HStack {
+                    Button("Export Shortcuts".localized()) {
+                        exportShortcuts()
+                    }
+                    Button("Import Shortcuts".localized()) {
+                        importShortcuts()
+                    }
+                    Spacer()
+                }
+            } header: {
+                Text("Backup".localized())
+            } footer: {
+                Text("Export your shortcut bindings to a file, or restore them from a previously exported file.".localized())
                     .foregroundStyle(.secondary)
             }
         }
