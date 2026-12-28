@@ -78,7 +78,33 @@ enum CoreTests {
         switcher.begin(from: 21)
         switcher.begin(from: 22)
         precondition(switcher.finish() == 21 && switcher.finish() == nil)
+        // Mouse selection is ignored outside a real Cmd+Tab session, and a
+        // successful mouse selection is consumed so releasing Command never
+        // triggers a second restore. Keyboard navigation can resume the session.
+        precondition(switcher.selectWithMouse() == nil)
+        switcher.begin(from: 21)
+        precondition(switcher.shouldFinishOnCommandRelease)
+        precondition(switcher.selectWithMouse() == 21 && switcher.mouseSelection)
+        precondition(!switcher.shouldFinishOnCommandRelease)
+        precondition(switcher.selectWithMouse() == nil)
+        switcher.resumeKeyboardSelection()
+        precondition(!switcher.mouseSelection && switcher.origin == 21)
+        precondition(switcher.selectWithMouse() == 21)
+        precondition(switcher.finish() == 21 && !switcher.mouseSelection)
+        precondition(switcher.finish() == nil)
         typealias Switch = CommandTabSession
+        precondition(Switch.shouldRecoverSameMouseTarget(visibleWindow: false, windowStateKnown: true, hasDialog: false))
+        precondition(!Switch.shouldRecoverSameMouseTarget(visibleWindow: true, windowStateKnown: true, hasDialog: false))
+        precondition(!Switch.shouldRecoverSameMouseTarget(visibleWindow: nil, windowStateKnown: true, hasDialog: false))
+        precondition(!Switch.shouldRecoverSameMouseTarget(visibleWindow: false, windowStateKnown: false, hasDialog: false))
+        precondition(!Switch.shouldRecoverSameMouseTarget(visibleWindow: false, windowStateKnown: true, hasDialog: true))
+        // A known empty AX list is a known state; an AX timeout is not.
+        precondition(Switch.shouldReopen(windowCount: 0, hasFocus: false, hasMain: false, retries: 0, visibleWindow: false))
+        precondition(!Switch.shouldReopen(windowCount: nil, hasFocus: false, hasMain: false, retries: 0, visibleWindow: false))
+        precondition(Switch.mouseActivationAttempts == 5)
+        precondition(!Switch.shouldRaiseAfterFocus(focusSucceeded: true, retries: 1))
+        precondition(Switch.shouldRaiseAfterFocus(focusSucceeded: false, retries: 1))
+        precondition(Switch.shouldRaiseAfterFocus(focusSucceeded: true, retries: 0))
         precondition(Switch.canInspect(origin: 21, target: 22, attempts: 12))
         precondition(!Switch.canInspect(origin: 21, target: 21, attempts: 12))
         precondition(Switch.canInspect(origin: 21, target: 21, attempts: 1))
@@ -91,6 +117,13 @@ enum CoreTests {
         precondition(Switch.outcome(minimized: true, focused: false, retries: 1) == .retry)
         precondition(Switch.outcome(minimized: true, focused: false, retries: 0) == .reopen)
         precondition(Switch.outcome(minimized: nil, focused: false, retries: 0) == .unavailable)
+        precondition(Switch.acceptsFocus(true, visibleWindow: true))
+        precondition(Switch.acceptsFocus(true, visibleWindow: nil))
+        precondition(!Switch.acceptsFocus(true, visibleWindow: false))
+        precondition(Switch.outcome(minimized: false, focused: true, retries: 1, visibleWindow: false) == .retry)
+        precondition(Switch.outcome(minimized: false, focused: true, retries: 0, visibleWindow: false) == .reopen)
+        precondition(Switch.outcome(minimized: false, focused: true, retries: 0, visibleWindow: true) == .restored)
+        precondition(Switch.outcome(minimized: nil, focused: false, retries: 0, visibleWindow: nil) == .unavailable)
         precondition(Switch.shouldReopen(windowCount: 0, hasFocus: false, hasMain: false, retries: 0))
         precondition(!Switch.shouldReopen(windowCount: 0, hasFocus: true, hasMain: false, retries: 0))
         precondition(!Switch.shouldReopen(windowCount: 0, hasFocus: false, hasMain: true, retries: 0))
@@ -102,8 +135,10 @@ enum CoreTests {
         // Safari and other apps may report an AX window but no focused or visible window.
         precondition(Switch.shouldReopen(windowCount: 1, hasFocus: false, hasMain: false, retries: 0,
                                          visibleWindow: false))
+        precondition(Switch.shouldReopen(windowCount: 1, hasFocus: true, hasMain: false, retries: 0,
+                                         visibleWindow: false))
         precondition(!Switch.shouldReopen(windowCount: 1, hasFocus: true, hasMain: false, retries: 0,
-                                          visibleWindow: false))
+                                          visibleWindow: true))
         precondition(!Switch.shouldReopen(windowCount: 1, hasFocus: false, hasMain: false, retries: 1,
                                           visibleWindow: false))
         precondition(!Switch.shouldReopen(windowCount: nil, hasFocus: false, hasMain: false, retries: 0,
