@@ -13,8 +13,8 @@ import OSLog
 
 @available(macOS 11.0, *)
 extension Logger {
-    static let app = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "app")
-    static let shortcut = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "shortcut")
+    static let app = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Thors", category: "app")
+    static let shortcut = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Thors", category: "shortcut")
 }
 
 class AppModel: NSObject {
@@ -28,11 +28,18 @@ class AppModel: NSObject {
         return appBundleURL.pathExtension == "app"
     }
 
+    /// bundleIdentifier 缓存：performAction 每次按键都要和目标应用比对
+    /// 前台应用，重复 Bundle(url:) 解析是热路径上的无谓开销，缓存后只算一次
+    private(set) lazy var cachedBundleIdentifier: String? = {
+        guard isApplication else { return nil }
+        return Bundle(url: appBundleURL)?.bundleIdentifier
+    }()
+
     private enum InfoKeys: String {
         case appBundleURL, appDisplayName, shortcut, bookmark
     }
 
-    /// 图标缓存：按目标 URL 缓存已缩放的图标，避免列表滚动时反复读磁盘
+    /// 图标缓存：按目标 URL 缓存系统图标，避免列表滚动时反复读磁盘
     /// NSCache 线程安全，且在系统内存紧张时自动淘汰，无需手动清理
     private static let iconCache: NSCache<NSURL, NSImage> = {
         let cache = NSCache<NSURL, NSImage>()
@@ -40,37 +47,21 @@ class AppModel: NSObject {
         return cache
     }()
 
-    var icon: NSImage? {
-        let cacheKey = appBundleURL as NSURL
-        if let cached = AppModel.iconCache.object(forKey: cacheKey) {
-            return cached
-        }
+    private static let iconQueue = DispatchQueue(label: "Thors.Icon", qos: .userInitiated)
 
-        var image: NSImage?
-
-        if isApplication, let bundle = Bundle(url: appBundleURL) {
-            if let iconFileName = (bundle.infoDictionary?["CFBundleIconFile"]) as? String,
-               let iconFilePath = bundle.pathForImageResource(iconFileName) {
-                image = NSImage(contentsOfFile: iconFilePath)
-            } else if let iconName = (bundle.infoDictionary?["CFBundleIconName"]) as? String,
-                      let icon = bundle.image(forResource: iconName) {
-                // 复制后再改尺寸，避免污染 bundle 的共享缓存图像
-                image = icon.copy() as? NSImage
+    static func loadIcon(for url: URL) async -> NSImage? {
+        if let cached = iconCache.object(forKey: url as NSURL) { return cached }
+        return await withCheckedContinuation { continuation in
+            iconQueue.async {
+                if let cached = iconCache.object(forKey: url as NSURL) {
+                    continuation.resume(returning: cached)
+                    return
+                }
+                let icon = NSWorkspace.shared.icon(forFile: url.path)
+                iconCache.setObject(icon, forKey: url as NSURL)
+                continuation.resume(returning: icon)
             }
-        } else {
-            // 文件/文件夹使用系统图标（打开方式、Finder 图标）
-            image = (NSWorkspace.shared.icon(forFile: appBundleURL.path).copy() as? NSImage)
         }
-
-        guard let iconImage = image else {
-            return nil
-        }
-
-        // 只改逻辑尺寸，保留原始分辨率，Retina 屏上图标依然清晰
-        iconImage.size = NSSize(width: 36, height: 36)
-
-        AppModel.iconCache.setObject(iconImage, forKey: cacheKey)
-        return iconImage
     }
 
     init?(url: URL) {
@@ -97,7 +88,7 @@ class AppModel: NSObject {
         // 注意：不能校验文件是否存在——外置盘未挂载时如果丢弃条目，
         // 随后的保存会把配置重写，导致快捷键绑定永久丢失
         guard let appBundle = dict.object(forKey: InfoKeys.appBundleURL.rawValue) as? String,
-              let bundleURL = URL(string: appBundle),
+              let bundleURL = URL(string: appBundle), bundleURL.isFileURL,
               let displayName = dict.object(forKey: InfoKeys.appDisplayName.rawValue) as? String,
               let shortcut = dict.object(forKey: InfoKeys.shortcut.rawValue) as? MASShortcut else {
             if #available(macOS 11.0, *) {
@@ -115,10 +106,8 @@ class AppModel: NSObject {
         // 注意：不能校验文件是否存在——外置盘未挂载时如果丢弃条目，
         // 随后的保存会把配置重写，导致快捷键绑定永久丢失
         guard let appBundle = jsonValue[InfoKeys.appBundleURL.rawValue],
-              let bundleURL = URL(string: appBundle),
-              let displayName = jsonValue[InfoKeys.appDisplayName.rawValue],
-              let shortcutString = jsonValue[InfoKeys.shortcut.rawValue],
-              let shortcut = MASShortcut(from: shortcutString) else {
+              let bundleURL = URL(string: appBundle), bundleURL.isFileURL,
+              let displayName = jsonValue[InfoKeys.appDisplayName.rawValue] else {
             if #available(macOS 11.0, *) {
                 Logger.app.error("invalid app: \(jsonValue)")
             }
@@ -127,7 +116,12 @@ class AppModel: NSObject {
 
         self.appBundleURL = bundleURL
         self.appDisplayName = displayName
-        self.shortcut = shortcut
+        // 空串/缺失表示「未绑定快捷键」，不能因此丢弃整条记录——
+        // 否则「清除快捷键」或「只添加未绑定」的条目在重启后会整个消失
+        if let shortcutString = jsonValue[InfoKeys.shortcut.rawValue], !shortcutString.isEmpty {
+            guard let shortcut = MASShortcut(from: shortcutString) else { return nil }
+            self.shortcut = shortcut
+        }
     }
 
     func encodeToJSONValue() -> [String: String] {
@@ -254,13 +248,13 @@ extension MASShortcut {
         kVK_F20: "f20"
     ]
 
-    static func inversedKeycodeMap() -> [String: Int] {
+    static let inversedKeycodeMap: [String: Int] = {
         var inversedMap = [String: Int]()
         for (key, value) in MASShortcut.keycodeMap {
             inversedMap[value] = key
         }
         return inversedMap
-    }
+    }()
 
     static let supportedModifiers = [
         NSEvent.ModifierFlags.shift,
@@ -295,7 +289,7 @@ extension MASShortcut {
             if let modifier = MASShortcut.inversedModifierMap[String(key)] {
                 guard !modifiers.contains(modifier) else { return nil }
                 modifiers.insert(modifier)
-            } else if let code = MASShortcut.inversedKeycodeMap()[String(key)] {
+            } else if let code = MASShortcut.inversedKeycodeMap[String(key)] {
                 // only support one key code
                 // 注意: 不能用 keyCode == 0 判断，因为 kVK_ANSI_A 的值就是 0
                 guard !hasKeyCode else { return nil }
@@ -314,13 +308,6 @@ extension MASShortcut {
     }
 
     func toString() -> String {
-        if #available(macOS 11.0, *) {
-            let msg = "keyCode: \(self.keyCode), "
-                        + "keyValue: \(MASShortcut.keycodeMap[self.keyCode] ?? ""), "
-                        + "modifiers: \(self.modifierFlags.rawValue)"
-            Logger.shortcut.info("\(msg)")
-        }
-
         guard let key = MASShortcut.keycodeMap[keyCode] else {
             if #available(macOS 11.0, *) {
                 let msg = "unsupported keyCode: \(self.keyCode), modifiers: \(self.modifierFlags.rawValue)"
@@ -339,7 +326,7 @@ extension MASShortcut {
 
 }
 
-extension NSEvent.ModifierFlags: Hashable {
+extension NSEvent.ModifierFlags: @retroactive Hashable {
     public func hash(into hasher: inout Hasher) {
         hasher.combine(rawValue)
     }

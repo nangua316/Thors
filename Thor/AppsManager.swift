@@ -55,85 +55,93 @@ class AppsManager: NSObject, ObservableObject {
 
     // MARK: Life cycle
 
+    var registrationFailures = Set<URL>() {
+        didSet { if oldValue != registrationFailures { objectWillChange.send() } }
+    }
+    @Published var errorMessage: String?
+    private var unreadableStore = false
+
     override init() {
         super.init()
-
-        loadApps(from: selectedAppsFilePath)
+        let file = URL(fileURLWithPath: selectedAppsFilePath)
+        let legacy = file.deletingPathExtension()
+        if FileManager.default.fileExists(atPath: file.path) {
+            loadApps(from: file, importing: false)
+        } else if FileManager.default.fileExists(atPath: legacy.path) {
+            loadApps(from: legacy, importing: false)
+        }
     }
 
-    // MARK: Actions
+    private func persistChanges() {
+        if !saveData(to: selectedAppsFilePath) {
+            errorMessage = "Could not save shortcuts. Check the destination and available disk space.".localized()
+        }
+        if recordingAppURL == nil { ShortcutMonitor.register() }
+    }
 
     func save(_ app: AppModel?, shortcut: MASShortcut?) {
-        guard let app = app else { return }
-
-        ShortcutMonitor.unregister()
-        // 属性级修改不触发 selectedApps 的 didSet，需手动通知 SwiftUI 刷新
-        objectWillChange.send()
-
-        if let existedApp = selectedApps.filter({ $0 == app }).first {
-            // 已存在：仅在明确传入了新快捷键时更新，避免「重复添加」把原快捷键清空
-            if let shortcut = shortcut {
-                existedApp.shortcut = shortcut
-            }
+        guard let app else { return }
+        if let existing = selectedApps.first(where: { $0 == app }) {
+            guard let shortcut, existing.shortcut != shortcut else { return }
+            objectWillChange.send()
+            existing.shortcut = shortcut
         } else {
             app.shortcut = shortcut
             selectedApps.append(app)
         }
-
-        // 无论写盘成功与否都要恢复快捷键注册，
-        // 否则写盘失败会导致所有全局快捷键静默失效
-        _ = saveData(to: selectedAppsFilePath)
-        ShortcutMonitor.register()
+        persistChanges()
     }
 
-    /// 清除单个条目的快捷键（行内「重置」按钮 / 录制时按 Delete）
     func clearShortcut(_ app: AppModel) {
-        ShortcutMonitor.unregister()
-        // 属性级修改不触发 selectedApps 的 didSet，需手动通知 SwiftUI 刷新
+        guard app.shortcut != nil else { return }
         objectWillChange.send()
-
         app.shortcut = nil
-
-        _ = saveData(to: selectedAppsFilePath)
-        ShortcutMonitor.register()
+        persistChanges()
     }
 
     func delete(_ index: Int) {
-        guard 0 <= index && index < selectedApps.count else { return }
-
-        ShortcutMonitor.unregister()
-
+        guard selectedApps.indices.contains(index) else { return }
         selectedApps.remove(at: index)
-
-        _ = saveData(to: selectedAppsFilePath)
-        ShortcutMonitor.register()
+        persistChanges()
     }
 
-    func loadApps(from path: String) {
+    static func decodeApps(_ data: Data) throws -> [AppModel] {
+        let apps: [AppModel]
+        if data.starts(with: Data("bplist".utf8)) {
+            guard let records = try NSKeyedUnarchiver.unarchivedObject(
+                ofClasses: [NSDictionary.self, NSArray.self, NSString.self, MASShortcut.self], from: data
+            ) as? [NSDictionary] else { throw CocoaError(.fileReadCorruptFile) }
+            apps = try records.map {
+                guard let app = AppModel(dict: $0) else { throw CocoaError(.fileReadCorruptFile) }
+                return app
+            }
+        } else {
+            guard let records = try JSONSerialization.jsonObject(with: data) as? [[String: String]] else {
+                throw CocoaError(.fileReadCorruptFile)
+            }
+            apps = try records.map {
+                guard let app = AppModel(jsonValue: $0) else { throw CocoaError(.fileReadCorruptFile) }
+                return app
+            }
+        }
+        var seen = Set<URL>()
+        return apps.filter { seen.insert($0.appBundleURL).inserted }
+    }
+
+    func loadApps(from file: URL, importing: Bool = true) {
         do {
-            var data = try Data(contentsOf: URL(fileURLWithPath: path))
-            if let apps = try JSONSerialization.jsonObject(with: data) as? [[String: String]] {
-                // 按 URL 去重（SwiftUI List 的 ForEach 要求 id 唯一，重复会导致崩溃）
-                var seen = Set<String>()
-                selectedApps = apps.compactMap { AppModel(jsonValue: $0) }.filter {
-                    seen.insert($0.appBundleURL.absoluteString).inserted
-                }
-            } else {
-                data = try Data(contentsOf: URL(fileURLWithPath: path).deletingPathExtension())
-                if let apps = try NSKeyedUnarchiver.unarchivedObject(ofClasses: [NSDictionary.self,
-                                                                                 NSArray.self,
-                                                                                 NSString.self,
-                                                                                 MASShortcut.self],
-                                                                     from: data) as? [NSDictionary] {
-                    // Backward compatibility
-                    selectedApps = apps.compactMap { AppModel(dict: $0) }
-                }
+            let apps = try Self.decodeApps(Data(contentsOf: file))
+            if importing {
+                // Commit atomically before changing either the UI or the registered actions.
+                try Self.write(apps, to: URL(fileURLWithPath: selectedAppsFilePath))
+                ShortcutMonitor.unregister()
             }
-            _ = saveData(to: selectedAppsFilePath)
+            unreadableStore = false
+            selectedApps = apps
+            if importing { ShortcutMonitor.register() }
         } catch {
-            if #available(macOS 11.0, *) {
-                Logger.app.error("can't load with err: \(error.localizedDescription), path: \(path)")
-            }
+            if !importing { unreadableStore = true }
+            errorMessage = "Could not load shortcuts. Check the file and try again.".localized()
         }
     }
 
@@ -143,21 +151,24 @@ class AppsManager: NSObject, ObservableObject {
         apps.move(fromOffsets: source, toOffset: destination)
         selectedApps = apps
 
-        _ = saveData(to: selectedAppsFilePath)
-    }
-
-    func saveData(to path: String) -> Bool {
-        do {
-            let apps = selectedApps.map { $0.encodeToJSONValue() }
-            let encoded = try JSONSerialization.data(withJSONObject: apps, options: [.prettyPrinted, .sortedKeys])
-            try encoded.write(to: URL(fileURLWithPath: path), options: [.atomic])
-            return true
-        } catch {
-            if #available(macOS 11.0, *) {
-                Logger.app.error("can't save with err: \(error.localizedDescription), path: \(path)")
-            }
-            return false
+        if !saveData(to: selectedAppsFilePath) {
+            errorMessage = "Could not save shortcuts. Check the destination and available disk space.".localized()
         }
     }
 
+    static func write(_ apps: [AppModel], to url: URL) throws {
+        let data = try JSONEncoder().encode(apps.map { $0.encodeToJSONValue() })
+        try data.write(to: url, options: .atomic)
+    }
+
+    func saveData(to path: String) -> Bool {
+        // Never overwrite a store that failed to load with an empty or partial list.
+        if unreadableStore && path == selectedAppsFilePath { return false }
+        do {
+            try Self.write(selectedApps, to: URL(fileURLWithPath: path))
+            return true
+        } catch {
+            return false
+        }
+    }
 }

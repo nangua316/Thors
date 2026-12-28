@@ -17,6 +17,8 @@
 		4D730DF199A3F8EEA47380E7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F25FD7776D731398AD05029E /* SettingsView.swift */; };
 		5AD68E20B670DCAD8B8D0531 /* Constant.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B05A1CC4AE2600FB687F /* Constant.swift */; };
 		660F10815C0D3E5C7DF07557 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2576F041589D9C83D59A149C /* MainView.swift */; };
+		C0DEC0DE0000000000000002 /* StatusPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000001 /* StatusPopoverView.swift */; };
+		C0DEC0DE0000000000000004 /* GlobalShortcutsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000003 /* GlobalShortcutsView.swift */; };
 		6A993D3AAE1363BBAA2D504C /* BuildFile in Frameworks */ = {isa = PBXBuildFile; };
 		8647D3BF90F730386344462C /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0521CC4A81D00FB687F /* AppModel.swift */; };
 		86E83474E4F52BF8A9B3F03A /* NSObject+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63AFC3511D89452C00F65803 /* NSObject+Extension.swift */; };
@@ -26,6 +28,9 @@
 		BD0BB4E390CA4ADD367A8C49 /* AppsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0561CC4A85700FB687F /* AppsManager.swift */; };
 		BE6B4B5527D511020080F323 /* LaunchAtLogin in Frameworks */ = {isa = PBXBuildFile; productRef = BE6B4B5427D511020080F323 /* LaunchAtLogin */; };
 		D0D5C24C7B9772B1AF6C7FED /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0431CC48CD900FB687F /* AppDelegate.swift */; };
+		C0DEC0DE0000000000000011 /* DockClickController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000010 /* DockClickController.swift */; };
+		C0DEC0DE0000000000000013 /* CommandTabController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000012 /* CommandTabController.swift */; };
+		C0DEC0DE0000000000000015 /* WindowManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000014 /* WindowManagement.swift */; };
 		DA8057598F6F16243E572930 /* DefaultsKeys+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B05C1CC4AE4500FB687F /* DefaultsKeys+Extension.swift */; };
 		E14196061D9F5A7D00ABBD8C /* zh-Hans.lproj in Resources */ = {isa = PBXBuildFile; fileRef = E14196051D9F5A7D00ABBD8C /* zh-Hans.lproj */; };
 		FD9BFE6C4E5A4887726AD07E /* Defaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635363141D0FF2B00094EFCE /* Defaults.swift */; };
@@ -48,12 +53,17 @@
 		192A0B4E1CDDD6283C8A26FA /* en.lproj */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = en.lproj; path = en.lproj; sourceTree = "<group>"; };
 		1A382F07081CC440276CA49D /* ShortcutListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortcutListView.swift; sourceTree = "<group>"; };
 		2576F041589D9C83D59A149C /* MainView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		C0DEC0DE0000000000000001 /* StatusPopoverView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StatusPopoverView.swift; sourceTree = "<group>"; };
+		C0DEC0DE0000000000000003 /* GlobalShortcutsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlobalShortcutsView.swift; sourceTree = "<group>"; };
 		635363141D0FF2B00094EFCE /* Defaults.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Defaults.swift; sourceTree = "<group>"; };
 		63AFC3511D89452C00F65803 /* NSObject+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSObject+Extension.swift"; sourceTree = "<group>"; };
 		99C9725AE70866EB79C4D855 /* ShortcutRecorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortcutRecorder.swift; sourceTree = "<group>"; };
 		B2D65A061CDAF2D500E39A65 /* NSApplication+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSApplication+Extension.swift"; sourceTree = "<group>"; };
 		B2E1B0401CC48CD900FB687F /* Thor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Thor.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B2E1B0431CC48CD900FB687F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		C0DEC0DE0000000000000010 /* DockClickController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockClickController.swift; sourceTree = "<group>"; };
+		C0DEC0DE0000000000000012 /* CommandTabController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandTabController.swift; sourceTree = "<group>"; };
+		C0DEC0DE0000000000000014 /* WindowManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowManagement.swift; sourceTree = "<group>"; };
 		B2E1B0471CC48CD900FB687F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B2E1B04A1CC48CD900FB687F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		B2E1B04C1CC48CD900FB687F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -128,6 +138,9 @@
 			isa = PBXGroup;
 			children = (
 				B2E1B0431CC48CD900FB687F /* AppDelegate.swift */,
+				C0DEC0DE0000000000000010 /* DockClickController.swift */,
+				C0DEC0DE0000000000000012 /* CommandTabController.swift */,
+				C0DEC0DE0000000000000014 /* WindowManagement.swift */,
 				B2E1B05A1CC4AE2600FB687F /* Constant.swift */,
 				638E33F21CFEB2E200069198 /* View */,
 				B2D65A0A1CDB2CAF00E39A65 /* Controller */,
@@ -176,6 +189,8 @@
 			isa = PBXGroup;
 			children = (
 				2576F041589D9C83D59A149C /* MainView.swift */,
+				C0DEC0DE0000000000000001 /* StatusPopoverView.swift */,
+				C0DEC0DE0000000000000003 /* GlobalShortcutsView.swift */,
 				1A382F07081CC440276CA49D /* ShortcutListView.swift */,
 				F25FD7776D731398AD05029E /* SettingsView.swift */,
 				99C9725AE70866EB79C4D855 /* ShortcutRecorder.swift */,
@@ -298,7 +313,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${BUILT_PRODUCTS_DIR}/LaunchAtLogin_LaunchAtLogin.bundle/Contents/Resources/copy-helper-swiftpm.sh\"\n";
+			shellScript = "# LaunchAtLogin passes the display name to codesign. Local builds need the actual ad-hoc identity.\nif [ \"$EXPANDED_CODE_SIGN_IDENTITY\" = \"-\" ]; then export EXPANDED_CODE_SIGN_IDENTITY_NAME=-; fi\n\"${BUILT_PRODUCTS_DIR}/LaunchAtLogin_LaunchAtLogin.bundle/Contents/Resources/copy-helper-swiftpm.sh\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -308,6 +323,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				D0D5C24C7B9772B1AF6C7FED /* AppDelegate.swift in Sources */,
+				C0DEC0DE0000000000000011 /* DockClickController.swift in Sources */,
+				C0DEC0DE0000000000000013 /* CommandTabController.swift in Sources */,
+				C0DEC0DE0000000000000015 /* WindowManagement.swift in Sources */,
 				5AD68E20B670DCAD8B8D0531 /* Constant.swift in Sources */,
 				8A250F525E0A1D3706D090C0 /* StatusItemController.swift in Sources */,
 				DA8057598F6F16243E572930 /* DefaultsKeys+Extension.swift in Sources */,
@@ -319,6 +337,8 @@
 				FD9BFE6C4E5A4887726AD07E /* Defaults.swift in Sources */,
 				8647D3BF90F730386344462C /* AppModel.swift in Sources */,
 				660F10815C0D3E5C7DF07557 /* MainView.swift in Sources */,
+				C0DEC0DE0000000000000002 /* StatusPopoverView.swift in Sources */,
+				C0DEC0DE0000000000000004 /* GlobalShortcutsView.swift in Sources */,
 				25459DBD0BEA3E273A525D1B /* ShortcutListView.swift in Sources */,
 				4D730DF199A3F8EEA47380E7 /* SettingsView.swift in Sources */,
 				1ABBF10E0F7F9857EEABF17C /* ShortcutRecorder.swift in Sources */,

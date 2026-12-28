@@ -4,7 +4,7 @@
 //
 //  纯 SwiftUI 的快捷键录制器：
 //  点击按钮进入监听状态 → 直接按组合键完成录制
-//  Esc 取消，Delete 清除，录制期间暂停已注册的全局快捷键（避免误触发）
+//  Esc 取消，Delete 清除，录制期间将已注册的全局快捷键转发给录制器（避免误触发）
 //
 
 import SwiftUI
@@ -23,12 +23,11 @@ struct ShortcutRecorder: View {
 
     /// 订阅管理器：shortcut 是 AppModel 上的普通属性，SwiftUI 观察不到，
     /// 必须通过 AppsManager 的 objectWillChange 驱动刷新，
-    /// 并实时从数组里查当前值（右键清除 / Delete 清除后显示才能同步）
     @ObservedObject private var manager = AppsManager.manager
 
     /// 当前条目的最新快捷键（以 AppsManager 为准）
     private var shortcut: MASShortcut? {
-        manager.selectedApps.first(where: { $0 == app })?.shortcut
+        app.shortcut
     }
 
     /// 是否正在监听：以 AppsManager 单例为准（而非 @State），
@@ -94,6 +93,9 @@ struct ShortcutRecorder: View {
         }
         .padding(.vertical, 2)
         .onDisappear { stopListening() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+            stopListening()
+        }
     }
 
     // MARK: Listening
@@ -111,8 +113,12 @@ struct ShortcutRecorder: View {
         ShortcutRecorder.removeActiveEventMonitor()
         manager.recordingAppURL = app.appBundleURL
 
-        // 录制期间停用已注册的全局快捷键，避免按组合键时误触发其他条目
-        ShortcutMonitor.unregister()
+        // Carbon consumes registered key presses before the local monitor sees them.
+        // Route those presses to the same validator without releasing other bindings.
+        ShortcutMonitor.recordingHandler = { shortcut in
+            guard self.isListening else { return }
+            self.accept(shortcut)
+        }
         ShortcutRecorder.activeEventMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             self.handleKey(event)
             // 吞掉按键，防止输入到其他控件
@@ -122,9 +128,10 @@ struct ShortcutRecorder: View {
     }
 
     private func stopListening() {
-        if manager.recordingAppURL == app.appBundleURL {
-            manager.recordingAppURL = nil
-        }
+        guard isListening else { return }
+        ShortcutMonitor.recordingHandler = nil
+        manager.recordingAppURL = nil
+        conflictTask?.cancel()
         ShortcutRecorder.removeActiveEventMonitor()
         conflictName = nil
         ShortcutMonitor.register()
@@ -132,7 +139,7 @@ struct ShortcutRecorder: View {
     }
 
     private func handleKey(_ event: NSEvent) {
-        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
 
 
         // Esc：取消录制
@@ -151,10 +158,16 @@ struct ShortcutRecorder: View {
         // 用 MASShortcutValidator 校验（自带规则：允许 F 键无修饰键、
         // 拒绝纯修饰键等），非法组合直接忽略
         let shortcut = MASShortcut(keyCode: Int(event.keyCode), modifierFlags: modifiers)
-        guard MASShortcutValidator.shared().isShortcutValid(shortcut) else {
+        guard MASShortcut.keycodeMap[Int(event.keyCode)] != nil,
+              MASShortcutValidator.shared().isShortcutValid(shortcut) else {
+            NSSound.beep()
             return
         }
 
+        accept(shortcut)
+    }
+
+    private func accept(_ shortcut: MASShortcut) {
         // 与其他条目冲突检测：同样的组合键不能绑定到多个目标
         if let conflict = AppsManager.manager.selectedApps.first(where: {
             $0 != app && $0.shortcut != nil
@@ -165,7 +178,7 @@ struct ShortcutRecorder: View {
             // 2.5 秒后自动消失，期间保持监听让用户直接按新组合键
             conflictTask?.cancel()
             conflictTask = Task {
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
+                do { try await Task.sleep(nanoseconds: 2_500_000_000) } catch { return }
                 conflictName = nil
             }
             return

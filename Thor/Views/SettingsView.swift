@@ -34,8 +34,11 @@ struct SettingsView: View {
                 Toggle("Enable Shortcuts", isOn: shortcutEnabledBinding)
             }
 
+            WindowManagementSection()
+
             Section {
                 Toggle("Double-Tap Modifier to Disable", isOn: $enableDeactivateKey)
+                    .onChange(of: enableDeactivateKey) { _ in sharedAppDelegate?.configureModifierMonitor() }
 
                 Picker("Modifier", selection: $deactivateKey) {
                     Text("⇧ Shift").tag(0)
@@ -43,6 +46,7 @@ struct SettingsView: View {
                     Text("⌥ Option").tag(2)
                     Text("⌘ Command").tag(3)
                 }
+                .onChange(of: deactivateKey) { _ in sharedAppDelegate?.configureModifierMonitor() }
                 .disabled(!enableDeactivateKey)
 
                 HStack {
@@ -106,7 +110,9 @@ struct SettingsView: View {
         savePanel.isExtensionHidden = false
 
         guard savePanel.runModal() == .OK, let url = savePanel.url else { return }
-        _ = AppsManager.manager.saveData(to: url.path)
+        if !AppsManager.manager.saveData(to: url.path) {
+            AppsManager.manager.errorMessage = "Could not save shortcuts. Check the destination and available disk space.".localized()
+        }
     }
 
     /// 从文件导入快捷键绑定（原菜单栏功能移入设置页）
@@ -117,7 +123,7 @@ struct SettingsView: View {
         openPanel.allowsMultipleSelection = false
 
         guard openPanel.runModal() == .OK, let url = openPanel.url else { return }
-        AppsManager.manager.loadApps(from: url.path)
+        AppsManager.manager.loadApps(from: url)
     }
 
     private var shortcutEnabledBinding: Binding<Bool> {

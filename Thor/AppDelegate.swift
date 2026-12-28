@@ -17,15 +17,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: Properties
 
     var hasLaunched = false
-    var isGoingToDisableShortcut = false
-
-    var anewShortcutTimer: Timer?
-    var delayTimer: Timer?
+    private var modifierMonitors = [Any]()
+    private var tap = ModifierDoubleTap()
+    private var resumeTimer: Timer?
 
     var mainWindow: NSWindow?
-
-    /// 记录停用键当前是否处于按下状态，用于边沿检测，避免组合键变化时重复触发
-    private var isDeactivateModifierPressed = false
+    let mainViewState = MainViewState()
 
     @IBOutlet weak var statusItemController: StatusItemController!
 
@@ -41,15 +38,16 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             ])
 
         NSApp.setActivationPolicy(.accessory)
+        WindowManagement.shared.refresh()
 
         // 菜单栏图标始终显示（macOS 支持 ⌘+拖动移出；移出后重启应用即恢复）
         sharedAppDelegate?.statusItemController.showInMenuBar()
 
-        shortcutEnableMonitor()
+        configureModifierMonitor()
 
         if defaults.object(forKey: DefaultsKeys.LaunchAtLoginKey.key) != nil {
-            defaults.removeObject(forKey: DefaultsKeys.LaunchAtLoginKey.key)
             LaunchAtLogin.isEnabled = defaults[.LaunchAtLoginKey]
+            defaults.removeObject(forKey: DefaultsKeys.LaunchAtLoginKey.key)
         }
 
         MASShortcutValidator.shared().allowAnyShortcutWithOptionModifier = true
@@ -68,7 +66,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func showMainWindow() {
+    /// 显示主窗口；select 不为空时同时切换标签（例如菜单栏齿轮直达设置页）
+    func showMainWindow(select tab: MainTab? = nil) {
+        if let tab = tab {
+            mainViewState.selectedTab = tab
+        }
+
         if let window = mainWindow {
             window.makeKeyAndOrderFront(nil)
         } else {
@@ -78,7 +81,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 backing: .buffered,
                 defer: false)
             window.title = "Thors"
-            window.contentView = NSHostingView(rootView: MainView())
+            window.contentView = NSHostingView(rootView: MainView(state: mainViewState))
             window.setFrameAutosaveName("MainWindow")
             // 仅在无历史位置时居中；有记忆位置则恢复，避免覆盖
             if !window.setFrameUsingName("MainWindow") {
@@ -95,82 +98,59 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Listen events
 
-    private func shortcutEnableMonitor() {
-        let delayInterval: TimeInterval        = 0.3
+    func configureModifierMonitor() {
+        modifierMonitors.forEach { NSEvent.removeMonitor($0) }
+        modifierMonitors.removeAll()
+        tap = ModifierDoubleTap()
+        resumeTimer?.invalidate()
+        resumeTimer = nil
+        ShortcutMonitor.temporarilyDisabled = false
+        guard defaults[.EnableDeactivateKey] else { return }
 
-        let shortcutActivateHandler = { (event: NSEvent) in
-            let anewShortcutInterval: TimeInterval = defaults[.DelayInterval]
-            // 防止异常的用户默认值越界崩溃（正常值是弹出框索引 0-3）
-            let deactivateIndex = min(max(defaults[.DeactivateKey], 0), MASShortcut.supportedModifiers.count - 1)
-            let deactivateKey = MASShortcut.supportedModifiers[deactivateIndex]
-            let allModifiers: NSEvent.ModifierFlags = [.shift, .control, .option, .command]
+        let index = min(max(defaults[.DeactivateKey], 0), MASShortcut.supportedModifiers.count - 1)
+        let key = MASShortcut.supportedModifiers[index]
+        let handle: (NSEvent) -> Void = { [weak self] event in
+            guard let self, defaults[.EnableShortcut], !ShortcutMonitor.temporarilyDisabled,
+                  AppsManager.manager.recordingAppURL == nil,
+                  self.tap.update(event.modifierFlags, key: key, at: event.timestamp) else { return }
 
-            // 边沿检测 + 要求停用键是唯一按着的修饰键：
-            // 否则按住 Cmd 打字时敲击 Shift 也会被当成「按下 Shift」
-            let containsDeactivate = event.modifierFlags.intersection(deactivateKey) == deactivateKey
-            let isPressed = event.modifierFlags.intersection(allModifiers) == deactivateKey
-
-            // flag 跟踪停用键的物理按下状态；触发则要求它是唯一修饰键的按下沿
-            guard isPressed, !self.isDeactivateModifierPressed, defaults[.EnableDeactivateKey] else {
-                self.isDeactivateModifierPressed = containsDeactivate
-                return
+            ShortcutMonitor.temporarilyDisabled = true
+            self.tap = ModifierDoubleTap()
+            let interval = min(2, max(0.1, defaults[.DelayInterval]))
+            let timer = Timer(timeInterval: interval, repeats: false) { _ in
+                ShortcutMonitor.temporarilyDisabled = false
             }
-            self.isDeactivateModifierPressed = true
-
-            if self.isGoingToDisableShortcut {
-                self.isGoingToDisableShortcut = false
-
-                // 失效可能尚未触发的另一分支定时器，避免状态错乱
-                self.delayTimer?.invalidate()
-                self.delayTimer = nil
-
-                ShortcutMonitor.unregister()
-                defaults[.EnableShortcut] = false
-
-                self.anewShortcutTimer = Timer(timeInterval: anewShortcutInterval,
-                                               target: self,
-                                               selector: #selector(self.anewShortcutEnable),
-                                               userInfo: nil,
-                                               repeats: false)
-                RunLoop.current.add(self.anewShortcutTimer!, forMode: RunLoop.Mode.common)
-            } else {
-                self.isGoingToDisableShortcut = true
-
-                self.anewShortcutTimer?.invalidate()
-                self.anewShortcutTimer = nil
-
-                self.delayTimer = Timer(timeInterval: delayInterval,
-                                        target: self,
-                                        selector: #selector(self.checkShortcutEnable(_:)),
-                                        userInfo: nil,
-                                        repeats: false)
-                RunLoop.current.add(self.delayTimer!, forMode: RunLoop.Mode.common)
-            }
+            self.resumeTimer = timer
+            RunLoop.main.add(timer, forMode: .common)
         }
-
-        NSEvent.addGlobalMonitorForEvents(matching: [.flagsChanged], handler: { (event) in
-            shortcutActivateHandler(event)
-        })
-
-        NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged], handler: { (event) -> NSEvent? in
-            shortcutActivateHandler(event)
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: handle) {
+            modifierMonitors.append(global)
+        }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { event in
+            handle(event)
             return event
-        })
+        }) { modifierMonitors.append(local) }
     }
+}
 
-    @objc private func checkShortcutEnable(_ timer: Timer) {
-        delayTimer?.invalidate()
-        delayTimer = nil
+struct ModifierDoubleTap {
+    private var pressed = false
+    private var previous: TimeInterval?
 
-        isGoingToDisableShortcut = false
+    mutating func update(_ flags: NSEvent.ModifierFlags, key: NSEvent.ModifierFlags,
+                         at time: TimeInterval) -> Bool {
+        let modifiers = flags.intersection([.command, .option, .shift, .control])
+        defer { pressed = modifiers.contains(key) }
+        guard modifiers == key else {
+            if !modifiers.isEmpty { previous = nil }
+            return false
+        }
+        guard !pressed else { return false }
+        if let previous, (0...0.3).contains(time - previous) {
+            self.previous = nil
+            return true
+        }
+        previous = time
+        return false
     }
-
-    @objc private func anewShortcutEnable(_ timer: Timer) {
-        anewShortcutTimer?.invalidate()
-        anewShortcutTimer = nil
-
-        defaults[.EnableShortcut] = true
-        ShortcutMonitor.register()
-    }
-
 }

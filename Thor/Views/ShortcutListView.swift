@@ -165,6 +165,12 @@ private struct ShortcutRow: View {
 
             Spacer(minLength: 8)
 
+            if manager.registrationFailures.contains(app.appBundleURL) {
+                Label("Unavailable", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .help("Could not register this shortcut. Choose another combination.")
+            }
             ShortcutRecorder(app: app)
         }
         .padding(.vertical, 3)
@@ -172,18 +178,8 @@ private struct ShortcutRow: View {
 
     /// 应用图标；录制中右上角显示蓝色脉冲圆点（macOS「进行中」语言）
     private var iconWithRecordingDot: some View {
-        Group {
-            if let icon = app.icon {
-                Image(nsImage: icon)
-                    .resizable()
-                    .frame(width: 32, height: 32)
-            } else {
-                Image(systemName: app.isApplication ? "app.dashed" : "doc")
-                    .font(.title2)
-                    .frame(width: 32, height: 32)
-                    .foregroundStyle(.secondary)
-            }
-        }
+        ShortcutIcon(app: app)
+            .frame(width: 32, height: 32)
         .overlay(alignment: .topTrailing) {
             if isRecording {
                 Circle()
@@ -196,6 +192,26 @@ private struct ShortcutRow: View {
                     .onAppear { pulsing = true }
                     .onDisappear { pulsing = false }
             }
+        }
+    }
+}
+
+struct ShortcutIcon: View {
+    let app: AppModel
+    @State private var image: NSImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(nsImage: image).resizable()
+            } else {
+                Image(systemName: app.isApplication ? "app.dashed" : "doc")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .task(id: app.appBundleURL) {
+            let result = await AppModel.loadIcon(for: app.appBundleURL)
+            if !Task.isCancelled { image = result }
         }
     }
 }
