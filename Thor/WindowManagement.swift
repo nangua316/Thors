@@ -90,34 +90,57 @@ struct WindowManagementSection: View {
 
     var body: some View {
         Section {
-            Toggle("Click the active Dock icon to minimize", isOn: $windows.dockEnabled)
-            Toggle("Restore minimized windows with ⌘Tab", isOn: $windows.switcherEnabled)
-            if windows.monitorFailed {
-                Text("Window controls could not start. Check permissions or restart Thors.")
-                    .fixedSize(horizontal: false, vertical: true)
+            Toggle(isOn: $windows.dockEnabled) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Dock Click to Minimize")
+                    Text("Click the active app in the Dock to minimize it; click again to restore.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                if windows.dockEnabled || windows.switcherEnabled {
-                    if windows.trusted {
-                        Label("Window control access granted", systemImage: "checkmark.circle")
+            Toggle(isOn: $windows.switcherEnabled) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Restore with ⌘Tab")
+                    Text("Select an app with the keyboard or mouse to restore its minimized window.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if windows.dockEnabled || windows.switcherEnabled {
+                VStack(alignment: .leading, spacing: 8) {
+                    if windows.monitorFailed {
+                        Label("Window controls could not start. Check permissions or restart Thors.", systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(Color.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if windows.trusted {
+                        Label("Window control access granted", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(Color.green)
                     } else {
-                        Label("Allow this copy of Thors to control windows in Privacy & Security.",
-                              systemImage: "exclamationmark.triangle")
+                        Label("Accessibility permission required", systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(Color.orange)
+                        Text("Allow this copy of Thors to control windows in Privacy & Security.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-                HStack {
-                    Button("Open Permission Settings") { windows.openPermissionSettings() }
-                    if windows.dockEnabled || windows.switcherEnabled {
-                        Button("Check Again") { windows.refresh(prompt: !windows.trusted) }
+                    if !windows.trusted || windows.monitorFailed {
+                        HStack {
+                            Button("Open Permission Settings") { windows.openPermissionSettings() }
+                                .buttonStyle(.borderedProminent)
+                            Button("Check Again") { windows.refresh(prompt: !windows.trusted) }
+                        }
                     }
                 }
+                .font(.callout)
+            } else {
+                Label("Enable either option to use window controls.", systemImage: "info.circle")
+                    .foregroundStyle(.secondary)
+                    .font(.caption)
             }
         } header: {
             Text("Window Management")
-        } footer: {
-            Text("Click the Dock icon again to restore. ⌘Tab restores a minimized window or asks a running app with no windows to reopen.")
-                .fixedSize(horizontal: false, vertical: true)
         }
         .onAppear { windows.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

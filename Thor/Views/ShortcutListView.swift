@@ -11,12 +11,29 @@ struct ShortcutListView: View {
     @ObservedObject private var manager = AppsManager.manager
 
     @State private var selection: URL?
+    @State private var pendingDeletion: URL?
     @State private var showDeleteConfirm = false
+    @State private var searchText = ""
+
+    private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var visibleApps: [AppModel] {
+        guard !query.isEmpty else { return manager.selectedApps }
+        return manager.selectedApps.filter { app in
+            app.appDisplayName.localizedCaseInsensitiveContains(query)
+                || (app.shortcut?.description.localizedCaseInsensitiveContains(query) ?? false)
+                || (!app.isApplication && app.appBundleURL.path.localizedCaseInsensitiveContains(query))
+        }
+    }
+
+    private var selectedApp: AppModel? { visibleApps.first { $0.appBundleURL == selection } }
 
     var body: some View {
         VStack(spacing: 0) {
+            toolbar
+            Divider()
             List(selection: $selection) {
-                ForEach(manager.selectedApps, id: \.appBundleURL) { app in
+                ForEach(visibleApps, id: \.appBundleURL) { app in
                     ShortcutRow(app: app)
                         .tag(app.appBundleURL)
                         .contextMenu {
@@ -26,54 +43,101 @@ struct ShortcutListView: View {
                             .disabled(app.shortcut == nil)
                             Divider()
                             Button("Delete".localized(), role: .destructive) {
-                                selection = app.appBundleURL
-                                showDeleteConfirm = true
+                                confirmDeletion(app)
                             }
                         }
                 }
-                .onMove(perform: move)
+                // Reordering filtered indices would move the wrong items in
+                // the full list. Only allow it when the entire list is shown.
+                .onMove(perform: query.isEmpty ? move : nil)
             }
             .alert("Delete this shortcut?", isPresented: $showDeleteConfirm) {
-                Button("Cancel".localized(), role: .cancel) {}
-                Button("Sure".localized(), role: .destructive) {
-                    removeSelected()
-                }
+                Button("Cancel".localized(), role: .cancel) { pendingDeletion = nil }
+                Button("Sure".localized(), role: .destructive) { removePending() }
+            } message: {
+                Text("This removes the shortcut from Thors, not the app or file.")
+            }
+            .onChange(of: searchText) { _ in
+                if selectedApp == nil { selection = nil }
             }
             // 空状态：列表为空时给出引导，而不是一片空白
             .overlay {
                 if manager.selectedApps.isEmpty {
                     emptyState
+                } else if visibleApps.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass")
+                            .font(.title)
+                            .foregroundStyle(.secondary)
+                        Text("No matching shortcuts").font(.headline)
+                        Button("Clear Search") { searchText = "" }
+                            .buttonStyle(.borderless)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color(nsColor: .windowBackgroundColor))
                 }
             }
 
             Divider()
 
-            HStack(spacing: 8) {
-                Button(action: add) {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.title2)
+            HStack(spacing: 10) {
+                Button {
+                    if let app = selectedApp { confirmDeletion(app) }
+                } label: {
+                    Label("Delete Selected", systemImage: "minus.circle")
                 }
-                .buttonStyle(.plain)
-                .help("Add App, File or Folder")
-
-                Button(action: { showDeleteConfirm = true }) {
-                    Image(systemName: "minus.circle.fill")
-                        .font(.title2)
-                }
-                .buttonStyle(.plain)
-                .help(Text("Delete Selected"))
-                .disabled(selection == nil)
+                .disabled(selectedApp == nil)
+                .help("Delete Selected")
 
                 Spacer()
 
-                Text("\(manager.selectedApps.count)")
+                Text(query.isEmpty
+                     ? String(format: "%d shortcuts".localized(), manager.selectedApps.count)
+                     : String(format: "%d of %d shortcuts".localized(), visibleApps.count, manager.selectedApps.count))
                     .foregroundStyle(.secondary)
                     .font(.callout)
                     .monospacedDigit()
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
+    }
+
+    // MARK: Toolbar
+
+    private var toolbar: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField("Search your shortcuts", text: $searchText)
+                        .textFieldStyle(.plain)
+                        .accessibilityLabel("Search your shortcuts")
+                    if !searchText.isEmpty {
+                        Button { searchText = "" } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Clear Search")
+                        .help("Clear Search")
+                    }
+                }
+                .padding(.horizontal, 9)
+                .frame(height: 28)
+                .background(.quaternary.opacity(0.55), in: RoundedRectangle(cornerRadius: 7))
+                Button(action: add) {
+                    Label("Add Shortcut", systemImage: "plus")
+                }
+                .buttonStyle(.borderedProminent)
+                .help("Add App, File or Folder")
+            }
+            Text("Click a shortcut on the right to record or edit it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 
     // MARK: Empty state
@@ -118,13 +182,22 @@ struct ShortcutListView: View {
               let app = AppModel(url: url) else { return }
 
         AppsManager.manager.save(app, shortcut: nil)
+        searchText = ""
+        selection = app.appBundleURL
     }
 
-    private func removeSelected() {
-        guard let url = selection,
+    private func confirmDeletion(_ app: AppModel) {
+        pendingDeletion = app.appBundleURL
+        selection = app.appBundleURL
+        showDeleteConfirm = true
+    }
+
+    private func removePending() {
+        defer { pendingDeletion = nil }
+        guard let url = pendingDeletion,
               let index = manager.selectedApps.firstIndex(where: { $0.appBundleURL == url }) else { return }
         AppsManager.manager.delete(index)
-        selection = nil
+        if selection == url { selection = nil }
     }
 
     private func move(from source: IndexSet, to destination: Int) {
@@ -145,6 +218,7 @@ private struct ShortcutRow: View {
     }
 
     @State private var pulsing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 12) {
@@ -188,8 +262,8 @@ private struct ShortcutRow: View {
                     .overlay(Circle().stroke(Color.white, lineWidth: 1.2))
                     .scaleEffect(pulsing ? 1.2 : 0.85)
                     .opacity(pulsing ? 0.55 : 1)
-                    .animation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true), value: pulsing)
-                    .onAppear { pulsing = true }
+                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.7).repeatForever(autoreverses: true), value: pulsing)
+                    .onAppear { pulsing = !reduceMotion }
                     .onDisappear { pulsing = false }
             }
         }

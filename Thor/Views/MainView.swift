@@ -26,12 +26,12 @@ struct MainView: View {
         TabView(selection: $state.selectedTab) {
             ShortcutListView()
                 .tabItem {
-                    Label("Shortcuts", systemImage: "keyboard")
+                    Label("My Shortcuts", systemImage: "keyboard")
                 }
                 .tag(MainTab.shortcuts)
             GlobalShortcutsView()
                 .tabItem {
-                    Label("Global Shortcuts", systemImage: "command.square")
+                    Label("System Shortcuts", systemImage: "command.square")
                 }
                 .tag(MainTab.globalShortcuts)
             SettingsView()

@@ -32,6 +32,8 @@ struct SettingsView: View {
                     }
 
                 Toggle("Enable Shortcuts", isOn: shortcutEnabledBinding)
+            } header: {
+                Text("General")
             }
 
             WindowManagementSection()
@@ -52,6 +54,7 @@ struct SettingsView: View {
                 HStack {
                     Text("Re-enable Delay")
                     Slider(value: $delayInterval, in: 0.1...2.0, step: 0.1)
+                        .accessibilityLabel("Re-enable Delay")
                     Text(String(format: "%.1fs", delayInterval))
                         .foregroundStyle(.secondary)
                         .frame(width: 40)
@@ -83,8 +86,8 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480)
-        .padding()
+        .frame(maxWidth: 640)
+        .padding(.horizontal, 12)
         .safeAreaInset(edge: .bottom) {
             HStack {
                 Spacer()

@@ -88,6 +88,12 @@ struct ShortcutRecorder: View {
         // 手势 + contentShape 则让整个胶囊区域都可点
         .contentShape(RoundedRectangle(cornerRadius: 5))
         .onTapGesture { toggleListening() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(String(format: "Shortcut for %@".localized(), app.appDisplayName)))
+        .accessibilityValue(Text(isListening ? "Press Shortcut".localized() : (shortcut?.description ?? "Click to Record".localized())))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { toggleListening() }
+        .help("Click to record; Esc cancels, Delete clears.")
         .onHover { inside in
             if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() }
         }

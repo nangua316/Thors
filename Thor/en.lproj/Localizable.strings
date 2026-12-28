@@ -79,3 +79,25 @@
 "Backup" = "Backup";
 
 "Export your shortcut bindings to a file, or restore them from a previously exported file." = "Export your shortcut bindings to a file, or restore them from a previously exported file.";
+
+/* Interface refinements */
+"My Shortcuts" = "My Shortcuts";
+"System Shortcuts" = "System Shortcuts";
+"Search your shortcuts" = "Search your shortcuts";
+"Clear Search" = "Clear Search";
+"Add Shortcut" = "Add Shortcut";
+"Click a shortcut on the right to record or edit it." = "Click a shortcut on the right to record or edit it.";
+"%d shortcuts" = "%d shortcuts";
+"%d of %d shortcuts" = "%d of %d shortcuts";
+"This removes the shortcut from Thors, not the app or file." = "This removes the shortcut from Thors, not the app or file.";
+"Shortcut for %@" = "Shortcut for %@";
+"Click to record; Esc cancels, Delete clears." = "Click to record; Esc cancels, Delete clears.";
+"General" = "General";
+"Dock Click to Minimize" = "Dock Click to Minimize";
+"Click the active app in the Dock to minimize it; click again to restore." = "Click the active app in the Dock to minimize it; click again to restore.";
+"Restore with ⌘Tab" = "Restore with ⌘Tab";
+"Select an app with the keyboard or mouse to restore its minimized window." = "Select an app with the keyboard or mouse to restore its minimized window.";
+"Accessibility permission required" = "Accessibility permission required";
+"Enable either option to use window controls." = "Enable either option to use window controls.";
+"Manage" = "Manage";
+"Manage Shortcuts" = "Manage Shortcuts";

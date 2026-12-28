@@ -280,3 +280,25 @@
 "Could not save shortcuts. Check the destination and available disk space." = "无法保存快捷键，请检查保存位置及可用磁盘空间。";
 "Could not load shortcuts. Check the file and try again." = "无法加载快捷键，请检查配置文件后重试。";
 "Window controls could not start. Check permissions or restart Thors." = "窗口控制未能启动，请检查权限或重新启动 Thors。";
+
+/* Interface refinements */
+"My Shortcuts" = "我的快捷键";
+"System Shortcuts" = "系统快捷键";
+"Search your shortcuts" = "搜索应用、文件或快捷键";
+"Clear Search" = "清除搜索";
+"Add Shortcut" = "添加快捷键";
+"Click a shortcut on the right to record or edit it." = "点击右侧快捷键即可录制或修改。";
+"%d shortcuts" = "%d 个快捷键";
+"%d of %d shortcuts" = "显示 %d / %d 项";
+"This removes the shortcut from Thors, not the app or file." = "只删除 Thors 中的快捷键，不会删除应用或文件。";
+"Shortcut for %@" = "%@ 的快捷键";
+"Click to record; Esc cancels, Delete clears." = "点击录制；Esc 取消，Delete 清除。";
+"General" = "通用";
+"Dock Click to Minimize" = "点击程序坞图标最小化";
+"Click the active app in the Dock to minimize it; click again to restore." = "点击当前应用的程序坞图标可最小化窗口，再次点击恢复。";
+"Restore with ⌘Tab" = "⌘Tab 恢复窗口";
+"Select an app with the keyboard or mouse to restore its minimized window." = "使用键盘或鼠标在切换器中选中应用，恢复最小化的窗口。";
+"Accessibility permission required" = "需要辅助功能授权";
+"Enable either option to use window controls." = "开启任一选项即可使用窗口控制功能。";
+"Manage" = "管理";
+"Manage Shortcuts" = "管理快捷键";

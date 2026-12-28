@@ -34,12 +34,20 @@ struct GlobalShortcutsView: View {
         VStack(spacing: 0) {
             VStack(spacing: 10) {
                 HStack(spacing: 10) {
-                    Label {
-                        TextField("Search system shortcuts".localized(), text: $searchText)
-                            .textFieldStyle(.plain)
-                    } icon: {
+                    HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(.secondary)
+                        TextField("Search system shortcuts".localized(), text: $searchText)
+                            .textFieldStyle(.plain)
+                            .accessibilityLabel("Search system shortcuts")
+                        if !searchText.isEmpty {
+                            Button { searchText = "" } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Clear Search")
+                            .help("Clear Search")
+                        }
                     }
                     .padding(.horizontal, 9)
                     .frame(height: 28)
@@ -78,7 +86,8 @@ struct GlobalShortcutsView: View {
                         HStack(spacing: 16) {
                             Text(item.action.localized())
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .lineLimit(1)
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
 
                             Text(item.keys)
                                 .font(.system(size: 12, weight: .medium, design: .rounded))

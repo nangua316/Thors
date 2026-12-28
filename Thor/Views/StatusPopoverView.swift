@@ -22,7 +22,7 @@ struct StatusPopoverView: View {
     /// 少量条目时紧凑；提高列表上限并压缩行高，常规数量尽量一屏展示
     static func contentHeight(for itemCount: Int) -> CGFloat {
         let bodyHeight: CGFloat = itemCount == 0
-            ? 140
+            ? 168
             : min(480, CGFloat(itemCount) * 36 + 4)
         return 40 + bodyHeight
     }
@@ -34,15 +34,16 @@ struct StatusPopoverView: View {
                     .font(.headline)
                 Spacer()
                 Button(action: openShortcutSettings) {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: 14, weight: .medium))
+                    Label("Manage", systemImage: "slider.horizontal.3")
+                        .font(.callout)
                         .foregroundStyle(.secondary)
-                        .frame(width: 24, height: 24)
+                        .padding(.horizontal, 6)
+                        .frame(height: 26)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Shortcuts".localized())
-                .accessibilityLabel("Shortcuts".localized())
+                .help("Manage Shortcuts")
+                .accessibilityLabel("Manage Shortcuts")
             }
             .padding(.horizontal, 12)
             .frame(height: 40)
@@ -79,6 +80,8 @@ struct StatusPopoverView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+            Button("Manage Shortcuts", action: openShortcutSettings)
+                .buttonStyle(.borderedProminent)
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
