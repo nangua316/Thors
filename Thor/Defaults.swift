@@ -12,11 +12,6 @@ let defaults = UserDefaults.standard
 
 extension UserDefaults {
 
-    subscript(key: DefaultsKey<String>) -> String {
-        get { return string(forKey: key.key) ?? "" }
-        set { set(newValue, forKey: key.key) }
-    }
-
     subscript(key: DefaultsKey<Int>) -> Int {
         get { return integer(forKey: key.key) }
         set { set(newValue, forKey: key.key) }
@@ -29,11 +24,6 @@ extension UserDefaults {
 
     subscript(key: DefaultsKey<Bool>) -> Bool {
         get { return bool(forKey: key.key) }
-        set { set(newValue, forKey: key.key) }
-    }
-
-    subscript(key: DefaultsKey<[Any]?>) -> [Any]? {
-        get { return array(forKey: key.key) }
         set { set(newValue, forKey: key.key) }
     }
 

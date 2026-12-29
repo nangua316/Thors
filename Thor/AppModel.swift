@@ -45,7 +45,7 @@ class AppModel: NSObject {
     }()
 
     private enum InfoKeys: String {
-        case appBundleURL, appDisplayName, shortcut, shortcuts, bookmark
+        case appBundleURL, appDisplayName, shortcut, shortcuts
     }
 
     /// 图标缓存：按目标 URL 缓存系统图标，避免列表滚动时反复读磁盘

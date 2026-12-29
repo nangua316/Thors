@@ -7,7 +7,6 @@
 //
 
 import Cocoa
-import ServiceManagement
 
 extension NSApplication {
 

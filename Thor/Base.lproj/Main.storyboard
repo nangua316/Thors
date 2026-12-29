@@ -83,7 +83,6 @@
                     <connections>
                         <outlet property="statusMenu" destination="dS2-uP-mFH" id="RK2-r1-FZR"/>
                         <outlet property="toggleEnableStateMenuItem" destination="p6e-3p-Tyr" id="wau-f6-Sj0"/>
-                        <outlet property="updateMenuItem" destination="b8r-Yq-V8b" id="9wp-y4-abl"/>
                         <outlet property="versionMenuItem" destination="ong-Un-zmC" id="2gn-me-ivp"/>
                     </connections>
                 </customObject>
@@ -100,9 +99,6 @@
                             <connections>
                                 <action selector="privacyPolicy:" target="tdb-s2-QWr" id="Bw8-vJ-Pqg"/>
                             </connections>
-                        </menuItem>
-                        <menuItem title="Check for updates" id="b8r-Yq-V8b">
-                            <modifierMask key="keyEquivalentModifierMask"/>
                         </menuItem>
                         <menuItem title="Version" enabled="NO" id="ong-Un-zmC">
                             <modifierMask key="keyEquivalentModifierMask"/>
@@ -129,19 +125,6 @@
                 <customObject id="Ady-hI-5gd" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="7.5" y="40"/>
-        </scene>
-        <!--View Controller-->
-        <scene sceneID="S00-Mq-ioy">
-            <objects>
-                <viewController id="x6J-UP-P0f" sceneMemberID="viewController">
-                    <view key="view" id="h6s-l2-XQH">
-                        <rect key="frame" x="0.0" y="0.0" width="360" height="458"/>
-                        <autoresizingMask key="autoresizingMask"/>
-                    </view>
-                </viewController>
-                <customObject id="8T1-Ww-qhk" userLabel="First Responder" customClass="NSResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="577" y="416"/>
         </scene>
     </scenes>
 </document>

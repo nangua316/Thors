@@ -8,7 +8,6 @@
 
 import Foundation
 import MASShortcut
-import OSLog
 
 class AppsManager: NSObject, ObservableObject {
 

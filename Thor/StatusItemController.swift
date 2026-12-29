@@ -56,7 +56,6 @@ class StatusItemController: NSObject, NSMenuDelegate, NSWindowDelegate {
     // statusItem.menu 必须为空以使用自定义左键弹层，因此这里需要强引用保留右键菜单
     @IBOutlet var statusMenu: NSMenu!
     @IBOutlet weak var versionMenuItem: NSMenuItem!
-    @IBOutlet weak var updateMenuItem: NSMenuItem!
     @IBOutlet weak var toggleEnableStateMenuItem: NSMenuItem!
 
     // MARK: NSMenuDelegate
@@ -105,9 +104,6 @@ class StatusItemController: NSObject, NSMenuDelegate, NSWindowDelegate {
         statusItem?.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         // menu 必须留空，否则左键会被系统直接用于弹出菜单，无法展示自定义弹层
         statusItem?.menu = nil
-
-        // 隐藏「检查更新」菜单项（自动更新已禁用）
-        updateMenuItem.isHidden = true
     }
 
     @objc private func statusItemClicked(_ sender: NSStatusBarButton) {

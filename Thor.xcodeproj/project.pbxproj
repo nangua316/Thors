@@ -18,9 +18,7 @@
 		5AD68E20B670DCAD8B8D0531 /* Constant.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B05A1CC4AE2600FB687F /* Constant.swift */; };
 		660F10815C0D3E5C7DF07557 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2576F041589D9C83D59A149C /* MainView.swift */; };
 		C0DEC0DE0000000000000002 /* StatusPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC0DE0000000000000001 /* StatusPopoverView.swift */; };
-		6A993D3AAE1363BBAA2D504C /* BuildFile in Frameworks */ = {isa = PBXBuildFile; };
 		8647D3BF90F730386344462C /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E1B0521CC4A81D00FB687F /* AppModel.swift */; };
-		86E83474E4F52BF8A9B3F03A /* NSObject+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63AFC3511D89452C00F65803 /* NSObject+Extension.swift */; };
 		8A250F525E0A1D3706D090C0 /* StatusItemController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E166F32A1CE4B7E300F7C7B8 /* StatusItemController.swift */; };
 		B2E1B0481CC48CD900FB687F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B2E1B0471CC48CD900FB687F /* Assets.xcassets */; };
 		B2E1B04B1CC48CD900FB687F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B2E1B0491CC48CD900FB687F /* Main.storyboard */; };
@@ -35,27 +33,13 @@
 		FD9BFE6C4E5A4887726AD07E /* Defaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 635363141D0FF2B00094EFCE /* Defaults.swift */; };
 /* End PBXBuildFile section */
 
-/* Begin PBXCopyFilesBuildPhase section */
-		E1F735D52479679300E3D85E /* CopyFiles */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = Contents/Library/LoginItems;
-			dstSubfolderSpec = 1;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXFileReference section */
 		C0DEC0DE0000000000000020 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Debug.xcconfig; sourceTree = "<group>"; };
-		12429CF05A48A6408B4A64C8 /* Pods_Thor.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Thor.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		192A0B4E1CDDD6283C8A26FA /* en.lproj */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = en.lproj; path = en.lproj; sourceTree = "<group>"; };
 		1A382F07081CC440276CA49D /* ShortcutListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortcutListView.swift; sourceTree = "<group>"; };
 		2576F041589D9C83D59A149C /* MainView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		C0DEC0DE0000000000000001 /* StatusPopoverView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StatusPopoverView.swift; sourceTree = "<group>"; };
 		635363141D0FF2B00094EFCE /* Defaults.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Defaults.swift; sourceTree = "<group>"; };
-		63AFC3511D89452C00F65803 /* NSObject+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSObject+Extension.swift"; sourceTree = "<group>"; };
 		99C9725AE70866EB79C4D855 /* ShortcutRecorder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ShortcutRecorder.swift; sourceTree = "<group>"; };
 		B2D65A061CDAF2D500E39A65 /* NSApplication+Extension.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "NSApplication+Extension.swift"; sourceTree = "<group>"; };
 		B2E1B0401CC48CD900FB687F /* Thor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Thor.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -86,28 +70,12 @@
 			files = (
 				BE6B4B5527D511020080F323 /* LaunchAtLogin in Frameworks */,
 				1F1752221EEB83386F6DBFDE /* MASShortcut in Frameworks */,
-				6A993D3AAE1363BBAA2D504C /* BuildFile in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		638E33F21CFEB2E200069198 /* View */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = View;
-			sourceTree = "<group>";
-		};
-		7D3C22423A5AE7C6F35BDFB8 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				12429CF05A48A6408B4A64C8 /* Pods_Thor.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		B2D65A0A1CDB2CAF00E39A65 /* Controller */ = {
 			isa = PBXGroup;
 			children = (
@@ -122,7 +90,6 @@
 				B2E1B0421CC48CD900FB687F /* Thor */,
 				C0DEC0DE0000000000000020 /* Debug.xcconfig */,
 				B2E1B0411CC48CD900FB687F /* Products */,
-				7D3C22423A5AE7C6F35BDFB8 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -142,7 +109,6 @@
 				C0DEC0DE0000000000000012 /* CommandTabController.swift */,
 				C0DEC0DE0000000000000014 /* WindowManagement.swift */,
 				B2E1B05A1CC4AE2600FB687F /* Constant.swift */,
-				638E33F21CFEB2E200069198 /* View */,
 				B2D65A0A1CDB2CAF00E39A65 /* Controller */,
 				B2E1B0621CC4B16600FB687F /* Extension */,
 				B2E1B0551CC4A84B00FB687F /* Helper */,
@@ -180,7 +146,6 @@
 				B2E1B05C1CC4AE4500FB687F /* DefaultsKeys+Extension.swift */,
 				B2F635FB1CD35BDD00E1232D /* String+Extension.swift */,
 				B2D65A061CDAF2D500E39A65 /* NSApplication+Extension.swift */,
-				63AFC3511D89452C00F65803 /* NSObject+Extension.swift */,
 			);
 			name = Extension;
 			sourceTree = "<group>";
@@ -218,7 +183,6 @@
 				B61685A47E7C49C4D296E3E4 /* Sources */,
 				B2E1B03D1CC48CD900FB687F /* Frameworks */,
 				B2E1B03E1CC48CD900FB687F /* Resources */,
-				E1F735D52479679300E3D85E /* CopyFiles */,
 				BE6B4B5627D511110080F323 /* ShellScript */,
 			);
 			buildRules = (
@@ -330,7 +294,6 @@
 				DA8057598F6F16243E572930 /* DefaultsKeys+Extension.swift in Sources */,
 				0236D9EC755543282AB21F57 /* String+Extension.swift in Sources */,
 				07E5A4E49B50978CC059B5B3 /* NSApplication+Extension.swift in Sources */,
-				86E83474E4F52BF8A9B3F03A /* NSObject+Extension.swift in Sources */,
 				BD0BB4E390CA4ADD367A8C49 /* AppsManager.swift in Sources */,
 				073299A91C07982A8D453CA2 /* ShortcutMonitor.swift in Sources */,
 				FD9BFE6C4E5A4887726AD07E /* Defaults.swift in Sources */,

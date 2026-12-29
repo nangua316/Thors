@@ -31,9 +31,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         defaults.register(defaults: [
             DefaultsKeys.DeactivateKey.key: 0,
             DefaultsKeys.DelayInterval.key: 0.3,
-            DefaultsKeys.EnableShortcut.key: true,
-            DefaultsKeys.enableMenuBarIcon.key: true,
-            DefaultsKeys.enableMenuBarIconShowHideKey.key: true
+            DefaultsKeys.EnableShortcut.key: true
             ])
 
         NSApp.setActivationPolicy(.accessory)
