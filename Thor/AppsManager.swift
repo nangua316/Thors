@@ -26,6 +26,7 @@ class AppsManager: NSObject, ObservableObject {
     /// 当前正在录制快捷键的条目 URL（同一时间只允许一个）。
     /// 必须放在单例里而不是录制视图的 @State——SwiftUI List 会整体重建
     /// （右键菜单、切标签等都会触发），@State 会丢，导致「点了没反应」
+    var recordingIndex: Int?
     var recordingAppURL: URL? {
         didSet {
             objectWillChange.send()
@@ -55,7 +56,7 @@ class AppsManager: NSObject, ObservableObject {
 
     // MARK: Life cycle
 
-    var registrationFailures = Set<URL>() {
+    var registrationFailures = [URL: Set<String>]() {
         didSet { if oldValue != registrationFailures { objectWillChange.send() } }
     }
     @Published var errorMessage: String?
@@ -76,26 +77,51 @@ class AppsManager: NSObject, ObservableObject {
         if !saveData(to: selectedAppsFilePath) {
             errorMessage = "Could not save shortcuts. Check the destination and available disk space.".localized()
         }
-        if recordingAppURL == nil { ShortcutMonitor.register() }
+        ShortcutMonitor.register()
     }
 
     func save(_ app: AppModel?, shortcut: MASShortcut?) {
         guard let app else { return }
         if let existing = selectedApps.first(where: { $0 == app }) {
-            guard let shortcut, existing.shortcut != shortcut else { return }
-            objectWillChange.send()
-            existing.shortcut = shortcut
-        } else {
-            app.shortcut = shortcut
-            selectedApps.append(app)
+            if let shortcut {
+                _ = setShortcut(shortcut, for: existing, at: existing.shortcuts.indices.first)
+            }
+            return
         }
+        if let shortcut {
+            guard !selectedApps.contains(where: { $0.shortcuts.contains(shortcut) }) else { return }
+            app.shortcut = shortcut
+        }
+        selectedApps.append(app)
+        persistChanges()
+    }
+
+    @discardableResult
+    func setShortcut(_ shortcut: MASShortcut, for app: AppModel, at index: Int?) -> Bool {
+        guard selectedApps.contains(where: { $0 === app }), !shortcut.toString().isEmpty else { return false }
+        if let index {
+            guard app.shortcuts.indices.contains(index) else { return false }
+            if app.shortcuts[index] == shortcut { return true }
+        }
+        guard !selectedApps.contains(where: { $0.shortcuts.contains(shortcut) }) else { return false }
+        objectWillChange.send()
+        if let index { app.shortcuts[index] = shortcut }
+        else { app.shortcuts.append(shortcut) }
+        persistChanges()
+        return true
+    }
+
+    func removeShortcut(_ app: AppModel, at index: Int) {
+        guard app.shortcuts.indices.contains(index) else { return }
+        objectWillChange.send()
+        app.shortcuts.remove(at: index)
         persistChanges()
     }
 
     func clearShortcut(_ app: AppModel) {
-        guard app.shortcut != nil else { return }
+        guard !app.shortcuts.isEmpty else { return }
         objectWillChange.send()
-        app.shortcut = nil
+        app.shortcuts.removeAll()
         persistChanges()
     }
 
@@ -116,7 +142,7 @@ class AppsManager: NSObject, ObservableObject {
                 return app
             }
         } else {
-            guard let records = try JSONSerialization.jsonObject(with: data) as? [[String: String]] else {
+            guard let records = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
                 throw CocoaError(.fileReadCorruptFile)
             }
             apps = try records.map {
@@ -124,8 +150,26 @@ class AppsManager: NSObject, ObservableObject {
                 return app
             }
         }
-        var seen = Set<URL>()
-        return apps.filter { seen.insert($0.appBundleURL).inserted }
+        var owners = [MASShortcut: URL]()
+        var targets = [URL: AppModel]()
+        var result = [AppModel]()
+        for app in apps {
+            for key in app.shortcuts {
+                if let owner = owners[key], owner != app.appBundleURL {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                owners[key] = app.appBundleURL
+            }
+            if let target = targets[app.appBundleURL] {
+                for key in app.shortcuts where !target.shortcuts.contains(key) {
+                    target.shortcuts.append(key)
+                }
+            } else {
+                targets[app.appBundleURL] = app
+                result.append(app)
+            }
+        }
+        return result
     }
 
     func loadApps(from file: URL, importing: Bool = true) {
@@ -157,7 +201,7 @@ class AppsManager: NSObject, ObservableObject {
     }
 
     static func write(_ apps: [AppModel], to url: URL) throws {
-        let data = try JSONEncoder().encode(apps.map { $0.encodeToJSONValue() })
+        let data = try JSONSerialization.data(withJSONObject: apps.map { $0.encodeToJSONValue() })
         try data.write(to: url, options: .atomic)
     }
 

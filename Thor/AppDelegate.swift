@@ -16,7 +16,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Properties
 
-    var hasLaunched = false
     private var modifierMonitors = [Any]()
     private var tap = ModifierDoubleTap()
     private var resumeTimer: Timer?
@@ -58,12 +57,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func applicationWillBecomeActive(_ notification: Notification) {
-        if hasLaunched {
-            showMainWindow()
-        } else {
-            hasLaunched = true
-        }
+    // 仅处理用户重新打开应用的请求。普通激活保留原有窗口状态。
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        showMainWindow()
+        return false
     }
 
     /// 显示主窗口；select 不为空时同时切换标签（例如菜单栏齿轮直达设置页）
@@ -73,6 +70,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         if let window = mainWindow {
+            if window.isMiniaturized { window.deminiaturize(nil) }
             window.makeKeyAndOrderFront(nil)
         } else {
             let window = NSWindow(
@@ -93,7 +91,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             window.makeKeyAndOrderFront(nil)
         }
 
-        NSApp.activate(ignoringOtherApps: true)
+        if !NSApp.isActive {
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 
     // MARK: Listen events

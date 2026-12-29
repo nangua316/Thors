@@ -25,16 +25,8 @@ struct ShortcutRecorder: View {
     /// 必须通过 AppsManager 的 objectWillChange 驱动刷新，
     @ObservedObject private var manager = AppsManager.manager
 
-    /// 当前条目的最新快捷键（以 AppsManager 为准）
-    private var shortcut: MASShortcut? {
-        app.shortcut
-    }
-
-    /// 是否正在监听：以 AppsManager 单例为准（而非 @State），
-    /// 列表整体重建（右键菜单/切标签/窗口操作都会触发）时状态不丢
-    private var isListening: Bool {
-        manager.recordingAppURL == app.appBundleURL
-    }
+    private var index: Int? { manager.recordingIndex }
+    private var isListening: Bool { manager.recordingAppURL == app.appBundleURL }
 
     /// 同一时间只允许一个录制器处于监听状态，按键监视器也只有一个，
     /// 放静态变量里，不随视图的创建/销毁丢失
@@ -47,56 +39,46 @@ struct ShortcutRecorder: View {
         }
     }
 
-    /// 按钮底色（统一自制胶囊外观，不依赖系统 ButtonStyle）：
-    /// 平时浅灰底；录制中蓝色；冲突时红色
-    private var chipBackground: Color {
-        if isListening {
-            return conflictName != nil
-                ? Color(red: 0.72, green: 0.19, blue: 0.19)
-                : .accentColor
-        }
-        return colorScheme == .dark ? Color(white: 0.28) : Color(white: 0.94)
-    }
-
-    /// 文字色：彩色底（录制/冲突）用白字，灰底按外观模式取黑/白
-    private var chipForeground: Color {
-        if isListening { return .white }
-        return colorScheme == .dark ? .white : .black
-    }
-
     var body: some View {
-        Group {
-            if isListening, let name = conflictName {
-                // 冲突提示直接显示在按钮上，比弹窗更显眼
-                Text("Taken by \(name)")
-            } else {
-                Text(isListening ? "Press Shortcut".localized()
-                                 : (shortcut?.description ?? "Click to Record".localized()))
+        HStack(alignment: .top, spacing: 6) {
+            VStack(spacing: 5) {
+                ForEach(app.shortcuts.indices, id: \.self) { i in
+                    if app.shortcuts.indices.contains(i) {
+                        let key = app.shortcuts[i]
+                        HStack(spacing: 5) {
+                            if manager.registrationFailures[app.appBundleURL]?.contains(key.toString()) == true {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.orange)
+                                    .help("Could not register this shortcut. Choose another combination.")
+                            }
+                            chip(key.displayLabel, at: i)
+                            Button {
+                                stopListening()
+                                manager.removeShortcut(app, at: i)
+                            } label: {
+                                Image(systemName: "xmark.circle").frame(width: 20, height: 25)
+                            }
+                            .buttonStyle(.borderless)
+                            .help("Remove Shortcut")
+                            .accessibilityLabel(Text("Remove Shortcut") + Text(" " + key.displayLabel))
+                        }
+                    }
+                }
+                if app.shortcuts.isEmpty || (isListening && index == nil) {
+                    chip("Click to Record".localized(), at: nil)
+                }
+            }
+            if !app.shortcuts.isEmpty {
+                Button { toggleListening(at: nil) } label: {
+                    Image(systemName: isListening && index == nil ? "minus.circle" : "plus.circle")
+                        .frame(width: 22, height: 25)
+                }
+                .buttonStyle(.borderless)
+                .help(isListening && index == nil ? "Cancel".localized() : "Add Shortcut".localized())
+                .accessibilityLabel(Text(isListening && index == nil ? "Cancel".localized() : "Add Shortcut".localized()))
             }
         }
-        .lineLimit(1)
-        // 所有行的快捷键按钮统一固定宽度，列对齐更美观
-        .frame(width: 170)
-        .padding(.horizontal, 10)
-        // 垂直内边距控制在字高的 ~28%（macOS 列表内嵌控件的常规比例），
-        // 胶囊视觉高度 ≈25pt，与图标可见主体齐平，不压过行内主元素
-        .padding(.vertical, 4.5)
-        .foregroundStyle(chipForeground)
-        .background(chipBackground, in: RoundedRectangle(cornerRadius: 5))
-        // 点击热区：必须用 Text + onTapGesture——.plain 的 Button 在 macOS 上
-        // 热区只有文字大小（只有正中央能点），contentShape 对它无效；
-        // 手势 + contentShape 则让整个胶囊区域都可点
-        .contentShape(RoundedRectangle(cornerRadius: 5))
-        .onTapGesture { toggleListening() }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(String(format: "Shortcut for %@".localized(), app.appDisplayName)))
-        .accessibilityValue(Text(isListening ? "Press Shortcut".localized() : (shortcut?.description ?? "Click to Record".localized())))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { toggleListening() }
-        .help("Click to record; Esc cancels, Delete clears.")
-        .onHover { inside in
-            if inside { NSCursor.pointingHand.set() } else { NSCursor.arrow.set() }
-        }
+        .frame(width: 200)
         .padding(.vertical, 2)
         .onDisappear { stopListening() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
@@ -104,18 +86,32 @@ struct ShortcutRecorder: View {
         }
     }
 
-    // MARK: Listening
-
-    private func toggleListening() {
-        if isListening {
-            stopListening()
-        } else {
-            startListening()
-        }
+    private func chip(_ label: String, at slot: Int?) -> some View {
+        let active = isListening && index == slot
+        let gray = colorScheme == .dark ? Color(white: 0.28) : Color(white: 0.94)
+        let text = conflictName.map { String(format: "Taken by %@".localized(), $0) } ?? "Press Shortcut".localized()
+        return Text(active ? text : label)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: 25)
+            .foregroundStyle(active ? Color.white : Color.primary)
+            .background(active ? (conflictName == nil ? Color.accentColor : Color.red) : gray, in: RoundedRectangle(cornerRadius: 5))
+            .contentShape(Rectangle())
+            .onTapGesture { toggleListening(at: slot) }
+            .accessibilityLabel(Text(String(format: "Shortcut for %@".localized(), app.appDisplayName)))
+            .accessibilityValue(Text(active ? text : label))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { toggleListening(at: slot) }
+            .help("Click to record; Esc cancels, Delete clears.")
     }
 
-    private func startListening() {
-        // 先停掉另一个可能正在监听的录制器，避免同时安装两个按键监视器
+    private func toggleListening(at slot: Int?) {
+        if isListening && index == slot {
+            stopListening()
+            return
+        }
+        conflictTask?.cancel()
+        conflictName = nil
+        manager.recordingIndex = slot
         ShortcutRecorder.removeActiveEventMonitor()
         manager.recordingAppURL = app.appBundleURL
 
@@ -130,23 +126,20 @@ struct ShortcutRecorder: View {
             // 吞掉按键，防止输入到其他控件
             return nil
         }
-
     }
 
     private func stopListening() {
         guard isListening else { return }
         ShortcutMonitor.recordingHandler = nil
         manager.recordingAppURL = nil
+        manager.recordingIndex = nil
         conflictTask?.cancel()
         ShortcutRecorder.removeActiveEventMonitor()
         conflictName = nil
-        ShortcutMonitor.register()
-
     }
 
     private func handleKey(_ event: NSEvent) {
         let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
-
 
         // Esc：取消录制
         if event.keyCode == kVK_Escape && modifiers.isEmpty {
@@ -156,7 +149,7 @@ struct ShortcutRecorder: View {
 
         // Delete（无修饰键）：清除已设置的快捷键
         if (event.keyCode == kVK_Delete || event.keyCode == kVK_ForwardDelete) && modifiers.isEmpty {
-            AppsManager.manager.clearShortcut(app)
+            if let index { manager.removeShortcut(app, at: index) }
             stopListening()
             return
         }
@@ -174,23 +167,19 @@ struct ShortcutRecorder: View {
     }
 
     private func accept(_ shortcut: MASShortcut) {
-        // 与其他条目冲突检测：同样的组合键不能绑定到多个目标
-        if let conflict = AppsManager.manager.selectedApps.first(where: {
-            $0 != app && $0.shortcut != nil
-                && $0.shortcut!.keyCode == shortcut.keyCode
-                && $0.shortcut!.modifierFlags == shortcut.modifierFlags
-        }) {
-            conflictName = conflict.appDisplayName
-            // 2.5 秒后自动消失，期间保持监听让用户直接按新组合键
-            conflictTask?.cancel()
-            conflictTask = Task {
-                do { try await Task.sleep(nanoseconds: 2_500_000_000) } catch { return }
-                conflictName = nil
-            }
+        if manager.setShortcut(shortcut, for: app, at: index) {
+            stopListening()
             return
         }
-
-        AppsManager.manager.save(app, shortcut: shortcut)
-        stopListening()
+        guard let conflict = manager.selectedApps.first(where: { $0.shortcuts.contains(shortcut) }) else {
+            stopListening()
+            return
+        }
+        conflictName = conflict.appDisplayName
+        conflictTask?.cancel()
+        conflictTask = Task {
+            do { try await Task.sleep(nanoseconds: 2_500_000_000) } catch { return }
+            conflictName = nil
+        }
     }
 }

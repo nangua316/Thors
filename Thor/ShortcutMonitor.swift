@@ -15,7 +15,7 @@ struct ShortcutMonitor {
 
     // Keep the actual registrations independent of the mutable model. Replacing an
     // import must release old callbacks even if the same key now targets another URL.
-    private static var registered = [URL: MASShortcut]()
+    private static var registered = [MASShortcut: AppModel]()
     static var recordingHandler: ((MASShortcut) -> Void)?
     static var temporarilyDisabled = false {
         didSet { if oldValue != temporarilyDisabled { register() } }
@@ -27,34 +27,45 @@ struct ShortcutMonitor {
             unregister()
             return
         }
-        let desired = manager.selectedApps.reduce(into: [URL: MASShortcut]()) {
-            $0[$1.appBundleURL] = $1.shortcut
-        }
-        for (url, key) in registered where desired[url] != key {
-            MASShortcutMonitor.shared().unregisterShortcut(key)
-            registered[url] = nil
-        }
-        var failed = Set<URL>()
+        // MASShortcut compares key code and modifiers. Keep unchanged bindings
+        // alive even when a sibling shortcut is edited or moves to first place.
+        var desired = [MASShortcut: AppModel]()
+        var failed = [URL: Set<String>]()
         for app in manager.selectedApps {
-            let url = app.appBundleURL
-            guard registered[url] == nil, let key = app.shortcut else { continue }
+            for key in app.shortcuts {
+                if let owner = desired[key], owner !== app {
+                    failed[app.appBundleURL, default: []].insert(key.toString())
+                } else {
+                    desired[key] = app
+                }
+            }
+        }
+        for (key, owner) in registered where desired[key] !== owner {
+            MASShortcutMonitor.shared().unregisterShortcut(key)
+            registered[key] = nil
+        }
+        for (key, app) in desired where registered[key] == nil {
             let ok = MASShortcutMonitor.shared().register(key, withAction: { [weak app] in
-                guard let app, registered[url] == key, defaults[.EnableShortcut] else { return }
+                guard let app, registered[key] === app, defaults[.EnableShortcut] else { return }
                 if let recordingHandler {
                     recordingHandler(key)
                 } else {
                     performAction(for: app)
                 }
             })
-            if ok { registered[url] = key } else { failed.insert(url) }
+            if ok {
+                registered[key] = app
+            } else {
+                failed[app.appBundleURL, default: []].insert(key.toString())
+            }
         }
         manager.registrationFailures = failed
     }
 
     static func unregister() {
-        for key in registered.values { MASShortcutMonitor.shared().unregisterShortcut(key) }
+        for key in registered.keys { MASShortcutMonitor.shared().unregisterShortcut(key) }
         registered.removeAll()
-        AppsManager.manager.registrationFailures = []
+        AppsManager.manager.registrationFailures = [:]
     }
 
     /// 快捷键和菜单栏弹层共用的目标打开/切换逻辑。

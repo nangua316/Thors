@@ -18,5 +18,5 @@ grep -Fq 'TestHotKeys.shared.register' "$tmp/ShortcutMonitor.swift"
 swiftc -I build/SourcePackages/checkouts/MASShortcut/Framework/include \
     "$tmp/AppsManager.swift" "$tmp/ShortcutMonitor.swift" "$tmp/Tap.swift" \
     Thor/{AppModel,String+Extension,Defaults,DefaultsKeys+Extension,DockClickController,CommandTabController}.swift \
-    Tests/CoreTests.swift build/Build/Products/Debug/MASShortcut.o -framework Carbon -framework SwiftUI -o "$tmp/core"
+    Tests/CoreTests.swift Tests/MultipleShortcutTests.swift build/Build/Products/Debug/MASShortcut.o -framework Carbon -framework SwiftUI -o "$tmp/core"
 "$tmp/core" "$tmp/apps.json"

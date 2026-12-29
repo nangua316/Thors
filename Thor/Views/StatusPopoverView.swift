@@ -14,7 +14,7 @@ struct StatusPopoverView: View {
     @ObservedObject private var manager = AppsManager.manager
 
     private var apps: [AppModel] {
-        manager.selectedApps.filter { $0.shortcut != nil }
+        manager.selectedApps.filter { !$0.shortcuts.isEmpty }
     }
 
     static let width: CGFloat = 260
@@ -115,14 +115,16 @@ private struct StatusShortcutRow: View {
 
                 Spacer(minLength: 8)
 
-                if let shortcut = app.shortcut {
-                    Text(shortcut.description)
-                        .font(.system(size: 11, weight: .medium))
-                        .lineLimit(1)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 4))
+                let labels = app.shortcuts.map { $0.displayLabel }
+                ViewThatFits(in: .horizontal) {
+                    if labels.count > 1 {
+                        badges(labels, limit: 2)
+                    }
+                    badges(labels, limit: 1)
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .help(labels.joined(separator: "  /  "))
+                .accessibilityLabel(Text(labels.joined(separator: ", ")))
             }
             .padding(.leading, 12)
             // 为覆盖式滚动条预留空间，避免出现时贴住快捷键胶囊
@@ -143,5 +145,21 @@ private struct StatusShortcutRow: View {
         .onDisappear {
             NSCursor.arrow.set()
         }
+    }
+
+    private func badges(_ labels: [String], limit: Int) -> some View {
+        HStack(spacing: 3) {
+            ForEach(Array(labels.prefix(limit).enumerated()), id: \.offset) { _, label in
+                Text(label)
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 2)
+                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 4))
+            }
+            if labels.count > limit {
+                Text(verbatim: "+\(labels.count - limit)").foregroundStyle(.secondary)
+            }
+        }
+        .font(.system(size: 11, weight: .medium))
+        .fixedSize()
     }
 }

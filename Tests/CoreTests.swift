@@ -5,13 +5,17 @@ final class TestHotKeys {
     static let shared = TestHotKeys()
     var active = Set<String>()
     var attempts = 0
-    var action: (() -> Void)?
+    var actions = [String: () -> Void]()
     func register(_ key: MASShortcut, withAction: @escaping () -> Void) -> Bool {
         attempts += 1
-        action = withAction
-        return key.toString() != "cmd+x" && active.insert(key.toString()).inserted
+        guard key.toString() != "cmd+x", active.insert(key.toString()).inserted else { return false }
+        actions[key.toString()] = withAction
+        return true
     }
-    func unregisterShortcut(_ key: MASShortcut) { active.remove(key.toString()) }
+    func unregisterShortcut(_ key: MASShortcut) {
+        actions[key.toString()] = nil
+        active.remove(key.toString())
+    }
 }
 
 @main
@@ -30,14 +34,14 @@ enum CoreTests {
         precondition(backend.attempts == 2)
         var recorded: String?
         ShortcutMonitor.recordingHandler = { recorded = $0.toString() }
-        backend.action?()
+        backend.actions["ctrl+b"]?()
         precondition(recorded == "ctrl+b")
         ShortcutMonitor.recordingHandler = nil
         manager.clearShortcut(a)
         precondition(backend.attempts == 2 && backend.active == ["ctrl+b"])
         precondition(AppsManager().selectedApps.count == 2)
         manager.save(a, shortcut: MASShortcut(from: "cmd+x"))
-        precondition(manager.registrationFailures == [a.appBundleURL])
+        precondition(manager.registrationFailures == [a.appBundleURL: ["cmd+x"]])
         let imported = url.appendingPathExtension("import")
         let old = try Data(contentsOf: url)
         try Data("invalid".utf8).write(to: imported)
@@ -53,6 +57,7 @@ enum CoreTests {
         precondition(backend.active.isEmpty)
         ShortcutMonitor.temporarilyDisabled = false
         precondition(backend.active == ["alt+z"])
+        try multipleShortcuts(in: url)
         let damaged = Data("[{}]".utf8)
         try damaged.write(to: url)
         let corrupt = AppsManager()

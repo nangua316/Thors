@@ -49,3 +49,6 @@ Podfile.lock
 dsa_priv.pem
 
 .DS_Store
+
+# Local development signing
+/Config/LocalSigning.xcconfig

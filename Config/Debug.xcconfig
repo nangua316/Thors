@@ -1,0 +1,5 @@
+// Default: local ad-hoc signing for contributors without a development certificate.
+// Optional machine-specific settings are excluded from version control.
+THORS_LOCAL_SIGNING_IDENTITY = -
+THORS_LOCAL_DEVELOPMENT_TEAM =
+#include? "LocalSigning.xcconfig"

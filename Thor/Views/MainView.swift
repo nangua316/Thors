@@ -9,7 +9,6 @@ import SwiftUI
 
 enum MainTab: Hashable {
     case shortcuts
-    case globalShortcuts
     case settings
 }
 
@@ -29,11 +28,6 @@ struct MainView: View {
                     Label("My Shortcuts", systemImage: "keyboard")
                 }
                 .tag(MainTab.shortcuts)
-            GlobalShortcutsView()
-                .tabItem {
-                    Label("System Shortcuts", systemImage: "command.square")
-                }
-                .tag(MainTab.globalShortcuts)
             SettingsView()
                 .tabItem {
                     Label("Settings", systemImage: "gearshape")

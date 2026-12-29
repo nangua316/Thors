@@ -21,7 +21,7 @@ struct ShortcutListView: View {
         guard !query.isEmpty else { return manager.selectedApps }
         return manager.selectedApps.filter { app in
             app.appDisplayName.localizedCaseInsensitiveContains(query)
-                || (app.shortcut?.description.localizedCaseInsensitiveContains(query) ?? false)
+                || app.shortcuts.contains { $0.displayLabel.localizedCaseInsensitiveContains(query) || $0.toString().localizedCaseInsensitiveContains(query) }
                 || (!app.isApplication && app.appBundleURL.path.localizedCaseInsensitiveContains(query))
         }
     }
@@ -37,10 +37,10 @@ struct ShortcutListView: View {
                     ShortcutRow(app: app)
                         .tag(app.appBundleURL)
                         .contextMenu {
-                            Button("Clear Shortcut".localized()) {
+                            Button("Clear All Shortcuts".localized()) {
                                 AppsManager.manager.clearShortcut(app)
                             }
-                            .disabled(app.shortcut == nil)
+                            .disabled(app.shortcuts.isEmpty || manager.recordingAppURL != nil)
                             Divider()
                             Button("Delete".localized(), role: .destructive) {
                                 confirmDeletion(app)
@@ -51,11 +51,11 @@ struct ShortcutListView: View {
                 // the full list. Only allow it when the entire list is shown.
                 .onMove(perform: query.isEmpty ? move : nil)
             }
-            .alert("Delete this shortcut?", isPresented: $showDeleteConfirm) {
+            .alert("Remove this item?", isPresented: $showDeleteConfirm) {
                 Button("Cancel".localized(), role: .cancel) { pendingDeletion = nil }
                 Button("Sure".localized(), role: .destructive) { removePending() }
             } message: {
-                Text("This removes the shortcut from Thors, not the app or file.")
+                Text("All shortcuts for this item will be removed. The original will stay on your Mac.")
             }
             .onChange(of: searchText) { _ in
                 if selectedApp == nil { selection = nil }
@@ -92,8 +92,8 @@ struct ShortcutListView: View {
                 Spacer()
 
                 Text(query.isEmpty
-                     ? String(format: "%d shortcuts".localized(), manager.selectedApps.count)
-                     : String(format: "%d of %d shortcuts".localized(), visibleApps.count, manager.selectedApps.count))
+                     ? String(format: "%d items".localized(), manager.selectedApps.count)
+                     : String(format: "%d of %d items".localized(), visibleApps.count, manager.selectedApps.count))
                     .foregroundStyle(.secondary)
                     .font(.callout)
                     .monospacedDigit()
@@ -127,12 +127,12 @@ struct ShortcutListView: View {
                 .frame(height: 28)
                 .background(.quaternary.opacity(0.55), in: RoundedRectangle(cornerRadius: 7))
                 Button(action: add) {
-                    Label("Add Shortcut", systemImage: "plus")
+                    Label("Add Item", systemImage: "plus")
                 }
                 .buttonStyle(.borderedProminent)
                 .help("Add App, File or Folder")
             }
-            Text("Click a shortcut on the right to record or edit it.")
+            Text("Click a shortcut to edit it or + beside it to record another.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -239,12 +239,6 @@ private struct ShortcutRow: View {
 
             Spacer(minLength: 8)
 
-            if manager.registrationFailures.contains(app.appBundleURL) {
-                Label("Unavailable", systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
-                    .help("Could not register this shortcut. Choose another combination.")
-            }
             ShortcutRecorder(app: app)
         }
         .padding(.vertical, 3)

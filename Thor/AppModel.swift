@@ -21,7 +21,16 @@ class AppModel: NSObject {
 
     let appBundleURL: URL
     let appDisplayName: String
-    var shortcut: MASShortcut?
+    var shortcuts = [MASShortcut]()
+    var shortcut: MASShortcut? {
+        get { shortcuts.first }
+        set {
+            if let newValue {
+                if shortcuts.isEmpty { shortcuts.append(newValue) }
+                else { shortcuts[0] = newValue }
+            } else { shortcuts.removeAll() }
+        }
+    }
 
     /// 目标是否为应用包；文件和文件夹走「默认程序打开」逻辑
     var isApplication: Bool {
@@ -36,7 +45,7 @@ class AppModel: NSObject {
     }()
 
     private enum InfoKeys: String {
-        case appBundleURL, appDisplayName, shortcut, bookmark
+        case appBundleURL, appDisplayName, shortcut, shortcuts, bookmark
     }
 
     /// 图标缓存：按目标 URL 缓存系统图标，避免列表滚动时反复读磁盘
@@ -99,36 +108,44 @@ class AppModel: NSObject {
 
         self.appBundleURL = bundleURL
         self.appDisplayName = displayName
-        self.shortcut = shortcut
+        self.shortcuts = [shortcut]
     }
 
-    init?(jsonValue: [String: String]) {
+    init?(jsonValue: [String: Any]) {
         // 注意：不能校验文件是否存在——外置盘未挂载时如果丢弃条目，
         // 随后的保存会把配置重写，导致快捷键绑定永久丢失
-        guard let appBundle = jsonValue[InfoKeys.appBundleURL.rawValue],
+        guard let appBundle = jsonValue[InfoKeys.appBundleURL.rawValue] as? String,
               let bundleURL = URL(string: appBundle), bundleURL.isFileURL,
-              let displayName = jsonValue[InfoKeys.appDisplayName.rawValue] else {
+              let displayName = jsonValue[InfoKeys.appDisplayName.rawValue] as? String else {
             if #available(macOS 11.0, *) {
-                Logger.app.error("invalid app: \(jsonValue)")
+                Logger.app.error("invalid app JSON")
             }
             return nil
         }
 
         self.appBundleURL = bundleURL
         self.appDisplayName = displayName
-        // 空串/缺失表示「未绑定快捷键」，不能因此丢弃整条记录——
-        // 否则「清除快捷键」或「只添加未绑定」的条目在重启后会整个消失
-        if let shortcutString = jsonValue[InfoKeys.shortcut.rawValue], !shortcutString.isEmpty {
-            guard let shortcut = MASShortcut(from: shortcutString) else { return nil }
-            self.shortcut = shortcut
+        let keys: [String]
+        if let array = jsonValue["shortcuts"] {
+            guard let values = array as? [String] else { return nil }
+            keys = values
+        } else {
+            guard let key = (jsonValue["shortcut"] ?? "") as? String else { return nil }
+            keys = key.isEmpty ? [] : [key]
+        }
+        var seen = Set<MASShortcut>()
+        for text in keys {
+            guard let key = MASShortcut(from: text) else { return nil }
+            if seen.insert(key).inserted { shortcuts.append(key) }
         }
     }
 
-    func encodeToJSONValue() -> [String: String] {
+    func encodeToJSONValue() -> [String: Any] {
         return [
             InfoKeys.appBundleURL.rawValue: appBundleURL.absoluteString,
             InfoKeys.appDisplayName.rawValue: appDisplayName,
-            InfoKeys.shortcut.rawValue: shortcut?.toString() ?? ""
+            InfoKeys.shortcut.rawValue: shortcut?.toString() ?? "",
+            InfoKeys.shortcuts.rawValue: shortcuts.map { $0.toString() }
         ]
     }
 
@@ -139,6 +156,11 @@ func == (lhs: AppModel, rhs: AppModel) -> Bool {
 }
 
 extension MASShortcut {
+
+    // MASShortcut accepts F20 but only supplies function key names through F19.
+    var displayLabel: String {
+        keyCode == kVK_F20 ? modifierFlagsString + "F20" : description
+    }
 
     static let keycodeMap = [
         kVK_ANSI_A: "a",

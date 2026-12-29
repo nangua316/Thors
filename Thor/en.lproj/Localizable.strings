@@ -82,7 +82,6 @@
 
 /* Interface refinements */
 "My Shortcuts" = "My Shortcuts";
-"System Shortcuts" = "System Shortcuts";
 "Search your shortcuts" = "Search your shortcuts";
 "Clear Search" = "Clear Search";
 "Add Shortcut" = "Add Shortcut";
@@ -101,3 +100,12 @@
 "Enable either option to use window controls." = "Enable either option to use window controls.";
 "Manage" = "Manage";
 "Manage Shortcuts" = "Manage Shortcuts";
+
+"Clear All Shortcuts" = "Clear All Shortcuts";
+"Remove this item?" = "Remove this item?";
+"All shortcuts for this item will be removed. The original will stay on your Mac." = "All shortcuts for this item will be removed. The original will stay on your Mac.";
+"%d items" = "%d items";
+"%d of %d items" = "%d of %d items";
+"Add Item" = "Add Item";
+"Click a shortcut to edit it or + beside it to record another." = "Click a shortcut to edit it or + beside it to record another.";
+"Remove Shortcut" = "Remove Shortcut";

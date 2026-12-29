@@ -133,11 +133,10 @@ class StatusItemController: NSObject, NSMenuDelegate, NSWindowDelegate {
             return
         }
 
-        let itemCount = AppsManager.manager.selectedApps.filter { $0.shortcut != nil }.count
+        let itemCount = AppsManager.manager.selectedApps.filter { !$0.shortcuts.isEmpty }.count
         guard let frame = panelFrame(for: button, itemCount: itemCount) else { return }
         shortcutPanel.setFrame(frame, display: true)
-        // 非激活面板可以直接成为 key window，无需 NSApp.activate，
-        // 因而也不会触发 applicationWillBecomeActive 连带打开主窗口
+        // 只显示非激活面板，保留当前工作窗口的焦点。
         shortcutPanel.makeKeyAndOrderFront(nil)
         isShortcutPanelOpen = true
         startPopoverEventMonitors()
