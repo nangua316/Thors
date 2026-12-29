@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="Thor/Assets.xcassets/AppIcon.appiconset/MAS-128.png" width="96" height="96" alt="Thors app icon">
+  <img src="Thor/Assets.xcassets/AppIcon.appiconset/MAS-128.png" width="96" height="96" alt="Thors 图标">
 </p>
 
 <h1 align="center">Thors</h1>
 
-<p align="center"><strong>一键直达，专注当前。</strong><br>Jump to the apps, files and folders you need.</p>
+<p align="center"><strong>一键直达，专注当前。</strong></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-13%2B-333333?logo=apple&logoColor=white" alt="macOS 13+">
@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="#功能亮点">中文</a> · <a href="#english">English</a> · <a href="https://github.com/nangua316/Thors/issues">反馈 / Issues</a>
+  <a href="README.md">简体中文</a> · <a href="README.en.md">English</a> · <a href="https://github.com/nangua316/Thors/releases">下载</a> · <a href="https://github.com/nangua316/Thors/issues">反馈</a>
 </p>
 
-Thors 是一款轻量的 macOS 快捷键与窗口管理工具。为常用应用、文件和文件夹绑定全局快捷键，无需反复搜索、点击，即可直达正在使用的内容。
+Thors 是一款轻量、开源的 macOS 快捷启动与窗口管理工具。为常用应用、文件和文件夹绑定全局快捷键，无需反复搜索、点击，即可直达正在使用的内容。
 
 ## 功能亮点
 
@@ -29,6 +29,14 @@ Thors 是一款轻量的 macOS 快捷键与窗口管理工具。为常用应用�
 | 菜单栏管理 | 从菜单栏查看快捷键，搜索、编辑和管理常用项目。 |
 | 个性化设置 | 支持登录时启动、临时暂停快捷键、冲突检查与配置导入导出。 |
 
+## 下载安装
+
+- 系统要求：macOS 13 或更新版本，支持 Apple Silicon 与 Intel Mac（Universal）。
+- 前往 [GitHub Releases](https://github.com/nangua316/Thors/releases)，下载对应最新版本的 `Thors-*-universal.dmg`。
+- 打开 DMG，将 Thors 拖入「应用程序」文件夹，再从「应用程序」启动。
+
+> **注意：** 当前为社区测试版，应用使用 ad-hoc 签名，尚未通过 Apple Developer ID 签名及公证。macOS 可能阻止从网络下载的应用运行。如果系统拒绝启动，请使用下方源码构建方式，或等待后续正式签名版本。不要关闭系统安全保护。
+
 ## 快速上手
 
 1. 打开 Thors，点击菜单栏中的锤子图标，进入管理界面。
@@ -38,13 +46,9 @@ Thors 是一款轻量的 macOS 快捷键与窗口管理工具。为常用应用�
 
 例如：将浏览器绑定为 `⌃⌥B`，将 Finder 或项目文件夹绑定为 `⌃⌥F`。以上为示例，可按个人习惯配置。
 
-> 窗口管理需要 macOS 辅助功能授权（系统设置 → 隐私与安全性 → 辅助功能）。不需要的窗口管理功能可以关闭。Thors 的快捷键配置保存在本机。
+> 窗口管理需要 macOS 辅助功能授权（系统设置 → 隐私与安全性 → 辅助功能）。文件夹切换可能需要允许 Thors 控制 Finder。无需使用的窗口管理功能可以关闭。Thors 的快捷键配置保存在本机。
 
-## 获取 Thors
-
-当前开发版本以源码形式提供，尚未发布经过 Developer ID 签名及 Apple 公证的独立安装包。可使用下方步骤在自己的 Mac 上构建。
-
-### 从源码构建
+## 从源码构建
 
 - macOS 13 或更新版本
 - Xcode（开发验证环境：Xcode 27.3）
@@ -66,31 +70,20 @@ open build/Build/Products/Debug/ThorsDev.app
 bash Tests/run.sh
 ```
 
-仓库中的 `Releases/` 是原项目继承的历史归档，并非当前 Thors 的安装包。
+构建通用 DMG（本地 ad-hoc 签名、未公证，输出到 `dist/`）：
 
-## English
+```bash
+bash dist.sh
+```
 
-**Thors** is a lightweight, open-source macOS utility for launching apps, files and folders with global shortcuts and managing minimized windows.
+仓库中的 `Releases/` 是原项目继承的历史归档，并非当前 Thors 安装包。
 
-- Assign multiple shortcuts to a single item.
-- Optionally restore minimized windows via Command–Tab, including mouse selection.
-- Click the active app's Dock icon to minimize or restore its window.
-- Toggle a Finder folder window with its shortcut.
-- Search and manage bindings from the menu bar; import and export your shortcuts.
-- Configure login launch and temporarily pause shortcuts.
-
-**Requirements:** macOS 13+ and Xcode. Build the `Thor` scheme from the `dev` branch using the instructions above. The Debug app is named `ThorsDev.app`. Accessibility permission is required for optional window-management features. A notarized standalone installer is not yet available.
-
-## 参与贡献 · Contributing
+## 参与贡献
 
 欢迎通过 [Issues](https://github.com/nangua316/Thors/issues) 反馈问题和建议，或提交 Pull Request。报告窗口恢复问题时，建议附上 macOS 版本、涉及的应用、操作步骤与预期结果。
 
-Bug reports, suggestions and pull requests are welcome. Please include your macOS version and reproduction steps.
+## 致谢与许可
 
-## 致谢与许可 · Credits & License
-
-Thors 基于 [Alvin Zhu 的 Thor](https://github.com/gbammc/Thor) 开源项目继续开发，保留原项目的 MIT 许可与版权声明。
+Thors 基于 [Alvin Zhu 的 Thor](https://github.com/gbammc/Thor) 开源项目继续开发，保留原项目的 [MIT 许可](LICENSE)与版权声明。
 
 感谢原项目及 [MASShortcut](https://github.com/shpakovski/MASShortcut)、[LaunchAtLogin](https://github.com/sindresorhus/LaunchAtLogin) 等开源依赖。原项目 UI 灵感来自 Pomodoro One。
-
-Based on the original [Thor](https://github.com/gbammc/Thor) by Alvin Zhu. Released under the [MIT License](LICENSE); the original copyright and license notice are retained.

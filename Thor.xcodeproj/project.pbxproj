@@ -451,7 +451,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 20261103;
+				MARKETING_VERSION = 2026.12.29;
 				PRODUCT_BUNDLE_IDENTIFIER = me.alvinzhu.Thors.dev;
 				PRODUCT_NAME = ThorsDev;
 				PROVISIONING_PROFILE = "";
@@ -482,7 +482,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 20261103;
+				MARKETING_VERSION = 2026.12.29;
 				PRODUCT_BUNDLE_IDENTIFIER = me.alvinzhu.Thors;
 				PRODUCT_NAME = Thors;
 				SWIFT_COMPILATION_MODE = wholemodule;

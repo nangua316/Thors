@@ -1,35 +1,58 @@
 #!/bin/bash
-# 打包脚本：构建 Release + 修复 LaunchAtLogin 助手的签名 + 生成 zip
-# 用法：./dist.sh
-set -e
+# Build a Universal, ad-hoc signed macOS disk image. Not notarized.
+# Usage: ./dist.sh [output-directory]
+set -euo pipefail
 
 cd "$(dirname "$0")"
+root="$PWD"
+out="${1:-$root/dist}"
+mkdir -p "$out"
+out="$(cd "$out" && pwd)"
+work="$(mktemp -d "${TMPDIR:-/tmp/}/thors-dist.XXXXXXXX")"
+trap 'rm -rf "$work"' EXIT
+args=()
+if [[ -n "${THORS_PACKAGE_CACHE:-}" ]]; then
+  args+=(-clonedSourcePackagesDirPath "$THORS_PACKAGE_CACHE" -disableAutomaticPackageResolution -skipPackageUpdates)
+fi
 
-echo "==> 构建 Release (Universal)..."
+echo "==> Build Universal Release"
 xcodebuild -project Thor.xcodeproj -scheme Thor -configuration Release \
-  -derivedDataPath build \
+  -destination 'generic/platform=macOS' -derivedDataPath "$work/build" \
   CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM="" \
-  ENABLE_DEBUG_DYLIB=NO \
-  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
-  build
+  ENABLE_DEBUG_DYLIB=NO ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+  ${args[@]+"${args[@]}"} build
 
-APP="build/Build/Products/Release/Thors.app"
+app="$work/build/Build/Products/Release/Thors.app"
+helper="$app/Contents/Library/LoginItems/LaunchAtLoginHelper.app"
+test -d "$app"
+test -d "$helper"
+/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist"
+version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+dmg="$out/Thors-${version}-universal.dmg"
+if [[ -e "$dmg" || -e "$dmg.sha256" ]]; then
+  echo "Refusing to overwrite existing release artifacts: $dmg" >&2
+  exit 1
+fi
 
-echo "==> 修复 LaunchAtLogin 助手签名（构建脚本未能签名它，会导致 Gatekeeper 报「已损坏」）..."
-codesign --force --sign - "$APP/Contents/Library/LoginItems/LaunchAtLoginHelper.app"
-codesign --force --sign - "$APP"
+# Retain license with the application, and re-sign nested helper and outer app.
+cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
+codesign --force --sign - --options runtime "$helper"
+codesign --force --sign - --options runtime "$app"
+codesign --verify --deep --strict "$app"
+for executable in "$app/Contents/MacOS/Thors" "$helper/Contents/MacOS/LaunchAtLoginHelper"; do
+  archs="$(lipo -archs "$executable")"
+  echo "$(basename "$executable"): $archs"
+  case " $archs " in *" arm64 "*) ;; *) echo "Missing arm64" >&2; exit 1 ;; esac
+  case " $archs " in *" x86_64 "*) ;; *) echo "Missing x86_64" >&2; exit 1 ;; esac
+done
 
-echo "==> 验证签名..."
-codesign --verify --deep "$APP"
-spctl -a "$APP" || true   # ad-hoc 签名被 spctl 拒绝是预期现象，使用者需 xattr -cr
-
-echo "==> 打包 zip..."
-xattr -cr "$APP"
-rm -f ~/Desktop/Thors.zip
-(cd "$(dirname "$APP")" && zip -qr ~/Desktop/Thors.zip Thors.app)
-
-echo "✅ 完成: ~/Desktop/Thors.zip"
-echo ""
-echo "⚠️  给别人的使用说明（微信/网盘传输会触发 Gatekeeper）："
-echo "    解压后如提示「已损坏/无法打开」，在终端执行："
-echo "    xattr -cr /Applications/Thors.app"
+mkdir "$work/staging"
+ditto "$app" "$work/staging/Thors.app"
+ln -s /Applications "$work/staging/Applications"
+cp "$root/LICENSE" "$work/staging/LICENSE.txt"
+hdiutil create -volname Thors -srcfolder "$work/staging" -format UDZO "$work/Thors.dmg"
+hdiutil verify "$work/Thors.dmg"
+mv "$work/Thors.dmg" "$dmg"
+(cd "$out" && shasum -a 256 "$(basename "$dmg")" > "$(basename "$dmg").sha256")
+echo "Created: $dmg"
+echo "This community build is ad-hoc signed, not Developer ID-signed or notarized."

@@ -52,3 +52,6 @@ dsa_priv.pem
 
 # Local development signing
 /Config/LocalSigning.xcconfig
+
+# Distribution artifacts
+/dist/
