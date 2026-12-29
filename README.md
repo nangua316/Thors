@@ -29,6 +29,20 @@ Thors 是一款轻量、开源的 macOS 快捷启动与窗口管理工具。为�
 | 菜单栏管理 | 从菜单栏查看快捷键，搜索、编辑和管理常用项目。 |
 | 个性化设置 | 支持登录时启动、临时暂停快捷键、冲突检查与配置导入导出。 |
 
+## 界面预览
+
+以下图片来自 Thors 的实际界面，使用独立示例快捷键配置。
+
+**我的快捷键**：集中管理应用、文件和文件夹，展示同一应用绑定多个快捷键。
+
+<p align="center">
+  <img src="docs/screenshots/zh-Hans-shortcuts.png" width="640" alt="Thors 我的快捷键页面">
+</p>
+
+| 菜单栏快捷访问 | 设置与窗口管理 |
+| :---: | :---: |
+| <img src="docs/screenshots/zh-Hans-menu.png" width="260" alt="Thors 菜单栏快捷键面板"> | <img src="docs/screenshots/zh-Hans-settings.png" width="400" alt="Thors 设置与窗口管理页面"> |
+
 ## 下载安装
 
 - 系统要求：macOS 13 或更新版本，支持 Apple Silicon 与 Intel Mac（Universal）。

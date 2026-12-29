@@ -29,6 +29,20 @@ Thors is a lightweight, open-source macOS shortcut launcher and window manager. 
 | Menu bar management | View, search, edit and manage your shortcuts from the menu bar. |
 | Custom settings | Launch at login, temporarily pause shortcuts, detect conflicts, and import or export configurations. |
 
+## Interface preview
+
+These images show the actual Thors interface using a separate example shortcut configuration.
+
+**My Shortcuts**: manage apps, files and folders in one place, including multiple shortcuts for one app.
+
+<p align="center">
+  <img src="docs/screenshots/en-shortcuts.png" width="640" alt="Thors My Shortcuts screen">
+</p>
+
+| Menu bar quick access | Settings and window management |
+| :---: | :---: |
+| <img src="docs/screenshots/en-menu.png" width="260" alt="Thors menu bar shortcut panel"> | <img src="docs/screenshots/en-settings.png" width="400" alt="Thors settings and window management screen"> |
+
 ## Download and install
 
 - System requirements: macOS 13 or later, supports Apple Silicon and Intel Macs (Universal).
